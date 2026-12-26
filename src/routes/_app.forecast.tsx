@@ -104,7 +104,7 @@ function ForecastPage() {
                     className="flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-[var(--hover)] -mx-2 px-2 rounded cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <ServiceMark name={sub.name} accentColor={sub.accentColor} size="sm" />
+                      <ServiceMark name={sub.name} websiteUrl={sub.websiteUrl || sub.cancelUrl} accentColor={sub.accentColor} size="sm" />
                       <div className="min-w-0">
                         <div className="truncate text-[13px] font-medium text-[var(--ink)]">
                           {sub.name}
@@ -161,7 +161,7 @@ function ForecastPage() {
                 className="flex w-full flex-wrap items-center justify-between gap-3 py-3 text-left hover:bg-[var(--hover)] -mx-2 px-2 rounded cursor-pointer"
               >
                 <div className="flex items-center gap-3">
-                  <ServiceMark name={sub.name} accentColor={sub.accentColor} size="sm" />
+                  <ServiceMark name={sub.name} websiteUrl={sub.websiteUrl || sub.cancelUrl} accentColor={sub.accentColor} size="sm" />
                   <div>
                     <div className="text-[13px] font-medium text-[var(--ink)]">{sub.name}</div>
                     <div className="text-xs text-[var(--ink-muted)] tabular">

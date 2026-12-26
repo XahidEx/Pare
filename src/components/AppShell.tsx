@@ -99,11 +99,14 @@ export function AppShell({
   const showSyncPill = !isOnline || pendingSyncCount > 0 || syncStatus === 'syncing'
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-      {/* Quiet top bar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-[var(--paper)]/92 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+    <div className="min-h-[100dvh] bg-[var(--paper)] text-[var(--ink)]">
+      {/* Quiet top bar with iOS standalone safe-area inset */}
+      <header
+        className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-[var(--paper)]/92 backdrop-blur-md"
+        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      >
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+          <div className="flex items-center gap-2.5 sm:gap-5 min-w-0">
             <Link
               to="/"
               className="flex items-center gap-2 text-[var(--ink)] no-underline shrink-0"
@@ -122,7 +125,7 @@ export function AppShell({
                 aria-label="Active workspace"
                 value={activeWorkspace.id}
                 onChange={(e) => onSelectWorkspace(e.target.value)}
-                className="rounded-md border border-[var(--hairline)] bg-[var(--sheet)] px-2.5 py-1 text-xs font-medium text-[var(--ink)] hover:border-[var(--hairline-strong)] focus:outline-none cursor-pointer"
+                className="max-w-[125px] truncate rounded-md border border-[var(--hairline)] bg-[var(--sheet)] px-2 py-1 text-xs font-medium text-[var(--ink)] hover:border-[var(--hairline-strong)] focus:outline-none cursor-pointer sm:max-w-none sm:px-2.5"
               >
                 {workspaces.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -234,14 +237,17 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pt-6 pb-24 sm:px-6 sm:pt-8 md:pb-12">
+      <main
+        className="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8 md:pb-12"
+        style={{ paddingBottom: 'calc(5.75rem + env(safe-area-inset-bottom, 0px))' }}
+      >
         {children}
       </main>
 
       {/* Native-feeling mobile bottom tab bar with iOS safe-area inset */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--hairline)] bg-[var(--paper)]/95 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--hairline)] bg-[var(--paper)]/96 backdrop-blur-md md:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         <div className="grid grid-cols-5">
@@ -252,11 +258,14 @@ export function AppShell({
               <Link
                 key={item.to}
                 to={item.to}
-                className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium no-underline transition-colors ${
+                className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium no-underline transition-colors ${
                   active ? 'text-[var(--pine)]' : 'text-[var(--ink-muted)]'
                 }`}
               >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.2 : 1.75} />
+                {active && (
+                  <span className="absolute top-0 h-[2px] w-8 rounded-full bg-[var(--pine)]" />
+                )}
+                <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.2 : 1.75} />
                 <span>{item.label}</span>
               </Link>
             )

@@ -90,7 +90,8 @@ export function QuickAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/35 px-4 pt-[12vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/35 px-3 pt-3 sm:px-4 sm:pt-[12vh]"
+      style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -99,7 +100,7 @@ export function QuickAddModal({
         role="dialog"
         aria-modal="true"
         aria-label="Quick add subscription"
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--sheet)] shadow-xl"
+        className="flex max-h-[82dvh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--sheet)] shadow-xl sm:max-h-[75dvh]"
       >
         <div className="flex items-center gap-3 border-b border-[var(--hairline)] px-4 py-3.5">
           <Search className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
@@ -133,7 +134,11 @@ export function QuickAddModal({
           <div className="border-b border-[var(--hairline)] bg-[var(--pine-soft)]/55 px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <ServiceMark name={parsed.name} accentColor={parsed.accentColor} />
+                <ServiceMark
+                  name={parsed.name}
+                  websiteUrl={parsed.websiteUrl}
+                  accentColor={parsed.accentColor}
+                />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="truncate text-sm font-semibold text-[var(--ink)]">
@@ -182,7 +187,7 @@ export function QuickAddModal({
         )}
 
         {/* Catalog suggestions */}
-        <div className="max-h-[340px] overflow-y-auto p-2">
+        <div className="flex-1 overflow-y-auto p-2">
           <div className="flex items-center justify-between px-2.5 py-1.5">
             <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
               {query.trim() ? 'Catalog matches' : 'Popular services (with direct cancel links)'}
@@ -207,7 +212,12 @@ export function QuickAddModal({
                   }}
                   className="flex flex-1 items-center gap-2.5 text-left cursor-pointer min-w-0"
                 >
-                  <ServiceMark name={svc.name} accentColor={svc.accentColor} size="sm" />
+                  <ServiceMark
+                    name={svc.name}
+                    websiteUrl={svc.websiteUrl}
+                    accentColor={svc.accentColor}
+                    size="sm"
+                  />
                   <div className="min-w-0">
                     <div className="truncate text-[13px] font-medium text-[var(--ink)]">
                       {svc.name}
@@ -238,7 +248,7 @@ export function QuickAddModal({
         </div>
 
         <div className="flex items-center justify-between border-t border-[var(--hairline)] bg-[var(--paper)] px-4 py-2.5 text-xs text-[var(--ink-muted)]">
-          <div className="flex items-center gap-3">
+          <div className="hidden items-center gap-3 sm:flex">
             <span>
               <kbd className="pare-kbd mr-1">↵</kbd> Quick add
             </span>

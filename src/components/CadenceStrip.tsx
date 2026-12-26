@@ -124,7 +124,7 @@ export function CadenceStrip({
                   />
                 </div>
                 <span
-                  className={`text-[11px] tabular transition-colors ${
+                  className={`text-[10px] sm:text-[11px] tabular transition-colors ${
                     isSelected || isHovered
                       ? 'font-semibold text-[var(--ink)]'
                       : m.isSpike

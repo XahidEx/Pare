@@ -18,6 +18,7 @@ import { Route as AppForecastRouteImport } from './routes/_app.forecast'
 import { Route as AppImportRouteImport } from './routes/_app.import'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiIconRouteImport } from './routes/api/icon'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiV1BackupRouteImport } from './routes/api/v1/backup'
@@ -71,6 +72,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIconRoute = ApiIconRouteImport.update({
+  id: '/api/icon',
+  path: '/api/icon',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMcpRoute = ApiMcpRouteImport.update({
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/import': typeof AppImportRoute
   '/settings': typeof AppSettingsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/icon': typeof ApiIconRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/backup': typeof ApiV1BackupRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/import': typeof AppImportRoute
   '/settings': typeof AppSettingsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/icon': typeof ApiIconRoute
   '/api/mcp': typeof ApiMcpRoute
   '/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/_app/import': typeof AppImportRoute
   '/_app/settings': typeof AppSettingsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/icon': typeof ApiIconRoute
   '/api/mcp': typeof ApiMcpRoute
   '/_app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/import'
     | '/settings'
     | '/api/health'
+    | '/api/icon'
     | '/api/mcp'
     | '/api/auth/$'
     | '/api/v1/backup'
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/import'
     | '/settings'
     | '/api/health'
+    | '/api/icon'
     | '/api/mcp'
     | '/'
     | '/api/auth/$'
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/_app/import'
     | '/_app/settings'
     | '/api/health'
+    | '/api/icon'
     | '/api/mcp'
     | '/_app/'
     | '/api/auth/$'
@@ -255,6 +267,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   SetupRoute: typeof SetupRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiIconRoute: typeof ApiIconRoute
   ApiMcpRoute: typeof ApiMcpRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiV1BackupRoute: typeof ApiV1BackupRoute
@@ -329,6 +342,13 @@ declare module '@tanstack/react-router' {
       path: '/api/health'
       fullPath: '/api/health'
       preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/icon': {
+      id: '/api/icon'
+      path: '/api/icon'
+      fullPath: '/api/icon'
+      preLoaderRoute: typeof ApiIconRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/mcp': {
@@ -438,6 +458,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   SetupRoute: SetupRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiIconRoute: ApiIconRoute,
   ApiMcpRoute: ApiMcpRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiV1BackupRoute: ApiV1BackupRoute,

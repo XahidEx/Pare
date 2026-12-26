@@ -424,66 +424,120 @@ function ImportPage() {
           </div>
 
           {items.length > 0 ? (
-            <div className="pare-sheet overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[var(--hairline)] bg-[var(--paper)]/70 text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-                      <th className="w-9 py-2.5 pl-4" />
-                      <th className="py-2.5 px-3">Service</th>
-                      <th className="py-2.5 px-3">Schedule</th>
-                      <th className="hidden py-2.5 px-3 sm:table-cell">Next renewal</th>
-                      <th className="py-2.5 pl-3 pr-4 text-right">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--hairline)]">
-                    {items.map((c) => {
-                      const checked = selected.has(c.id)
-                      return (
-                        <tr
-                          key={c.id}
-                          onClick={() => toggleRow(c.id)}
-                          className="hover:bg-[var(--hover)] cursor-pointer"
-                        >
-                          <td className="py-3 pl-4" onClick={(e) => e.stopPropagation()}>
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleRow(c.id)}
-                              className="h-3.5 w-3.5 accent-[var(--pine)] cursor-pointer"
-                            />
-                          </td>
-                          <td className="py-3 px-3">
-                            <div className="flex items-center gap-2.5">
-                              <ServiceMark name={c.name} accentColor={c.accentColor} size="sm" />
-                              <div className="min-w-0">
-                                <div className="text-[13px] font-medium text-[var(--ink)]">
-                                  {c.name}
-                                </div>
-                                <div className="truncate text-[11px] text-[var(--ink-muted)]">
-                                  {c.category}
-                                  {c.plan ? ` · ${c.plan}` : ''}
-                                  {c.notes ? ` · ${c.notes}` : ''}
+            <>
+              {/* Stacked mobile preview list */}
+              <div className="pare-sheet divide-y divide-[var(--hairline)] overflow-hidden sm:hidden">
+                {items.map((c) => {
+                  const checked = selected.has(c.id)
+                  return (
+                    <div
+                      key={`mob-${c.id}`}
+                      onClick={() => toggleRow(c.id)}
+                      className="flex items-center justify-between gap-3 px-4 py-3 active:bg-[var(--hover)] cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={() => toggleRow(c.id)}
+                          className="h-4 w-4 shrink-0 accent-[var(--pine)]"
+                        />
+                        <ServiceMark
+                          name={c.name}
+                          websiteUrl={c.websiteUrl || c.cancelUrl}
+                          accentColor={c.accentColor}
+                          size="sm"
+                        />
+                        <div className="min-w-0">
+                          <div className="truncate text-[13px] font-medium text-[var(--ink)]">
+                            {c.name}
+                          </div>
+                          <div className="truncate text-[11px] text-[var(--ink-muted)] capitalize tabular">
+                            {c.category} · {c.detailBadge}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right tabular">
+                        <div className="text-[13px] font-semibold text-[var(--ink)]">
+                          {formatMoney(c.amountCents, c.currency)}
+                        </div>
+                        <div className="text-[10px] text-[var(--ink-muted)]">
+                          {formatDateDisplay(c.nextRenewalDate, activeWorkspace.dateFormat)}
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {/* Desktop preview table */}
+              <div className="pare-sheet hidden overflow-hidden sm:block">
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[var(--hairline)] bg-[var(--paper)]/70 text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                        <th className="w-9 py-2.5 pl-4" />
+                        <th className="py-2.5 px-3">Service</th>
+                        <th className="py-2.5 px-3">Schedule</th>
+                        <th className="py-2.5 px-3">Next renewal</th>
+                        <th className="py-2.5 pl-3 pr-4 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--hairline)]">
+                      {items.map((c) => {
+                        const checked = selected.has(c.id)
+                        return (
+                          <tr
+                            key={c.id}
+                            onClick={() => toggleRow(c.id)}
+                            className="hover:bg-[var(--hover)] cursor-pointer"
+                          >
+                            <td className="py-3 pl-4" onClick={(e) => e.stopPropagation()}>
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleRow(c.id)}
+                                className="h-3.5 w-3.5 accent-[var(--pine)] cursor-pointer"
+                              />
+                            </td>
+                            <td className="py-3 px-3">
+                              <div className="flex items-center gap-2.5">
+                                <ServiceMark
+                                  name={c.name}
+                                  websiteUrl={c.websiteUrl || c.cancelUrl}
+                                  accentColor={c.accentColor}
+                                  size="sm"
+                                />
+                                <div className="min-w-0">
+                                  <div className="text-[13px] font-medium text-[var(--ink)]">
+                                    {c.name}
+                                  </div>
+                                  <div className="truncate text-[11px] text-[var(--ink-muted)]">
+                                    {c.category}
+                                    {c.plan ? ` · ${c.plan}` : ''}
+                                    {c.notes ? ` · ${c.notes}` : ''}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          </td>
-                          <td className="py-3 px-3 text-[var(--ink-secondary)] capitalize tabular">
-                            {c.detailBadge}
-                          </td>
-                          <td className="hidden py-3 px-3 text-[var(--ink-secondary)] tabular sm:table-cell">
-                            {formatDateDisplay(c.nextRenewalDate, activeWorkspace.dateFormat)}
-                          </td>
-                          <td className="py-3 pl-3 pr-4 text-right font-semibold text-[var(--ink)] tabular">
-                            {formatMoney(c.amountCents, c.currency)}
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
+                            </td>
+                            <td className="py-3 px-3 text-[var(--ink-secondary)] capitalize tabular">
+                              {c.detailBadge}
+                            </td>
+                            <td className="py-3 px-3 text-[var(--ink-secondary)] tabular">
+                              {formatDateDisplay(c.nextRenewalDate, activeWorkspace.dateFormat)}
+                            </td>
+                            <td className="py-3 pl-3 pr-4 text-right font-semibold text-[var(--ink)] tabular">
+                              {formatMoney(c.amountCents, c.currency)}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
+            </>
           ) : (
             <div className="pare-sheet px-5 py-8 text-center text-sm text-[var(--ink-muted)]">
               No repeating charges detected in this file.

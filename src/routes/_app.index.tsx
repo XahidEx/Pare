@@ -415,9 +415,9 @@ function LedgerPage() {
         onSelectMonth={setPinnedMonth}
       />
 
-      {/* Filter & search controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex flex-wrap items-center gap-1">
+      {/* Filter & search controls — swipeable tabs + clean 2-row mobile layout */}
+      <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {(
             [
               ['all', `All (${summary.counts.total})`],
@@ -431,7 +431,7 @@ function LedgerPage() {
               key={key}
               type="button"
               onClick={() => setStatusFilter(key)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer tabular ${
+              className={`shrink-0 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer tabular sm:py-1 ${
                 statusFilter === key
                   ? 'bg-[var(--ink)] text-[var(--paper)]'
                   : 'text-[var(--ink-secondary)] hover:bg-[var(--inset)] hover:text-[var(--ink)]'
@@ -445,7 +445,7 @@ function LedgerPage() {
             <button
               type="button"
               onClick={() => setPinnedMonth(null)}
-              className="ml-1 inline-flex items-center gap-1 rounded-md border border-[var(--pine-border)] bg-[var(--pine-soft)] px-2 py-1 text-xs font-medium text-[var(--pine)] cursor-pointer"
+              className="ml-1 inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--pine-border)] bg-[var(--pine-soft)] px-2 py-1 text-xs font-medium text-[var(--pine)] cursor-pointer"
             >
               Month: {pinnedMonth}
               <X className="h-3 w-3" />
@@ -453,40 +453,42 @@ function LedgerPage() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <div className="relative col-span-2 sm:col-span-1">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]" />
             <input
               ref={searchRef}
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter… (/)"
-              className="h-8 w-40 rounded-md border border-[var(--hairline)] bg-[var(--sheet)] pl-8 pr-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--pine)] focus:outline-none sm:w-48"
+              placeholder="Filter subscriptions…"
+              className="h-9 w-full rounded-md border border-[var(--hairline)] bg-[var(--sheet)] pl-8 pr-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--pine)] focus:outline-none sm:h-8 sm:w-48"
             />
           </div>
 
-          <select
-            aria-label="Filter by category"
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="h-8 rounded-md border border-[var(--hairline)] bg-[var(--sheet)] px-2.5 text-xs text-[var(--ink-secondary)] focus:outline-none cursor-pointer"
-          >
-            <option value="all">All categories</option>
-            {activeCategories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <div className="inline-flex h-9 w-full items-center rounded-md border border-[var(--hairline)] bg-[var(--sheet)] px-2.5 text-xs text-[var(--ink-secondary)] sm:h-8 sm:w-auto">
+            <select
+              aria-label="Filter by category"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="w-full bg-transparent text-xs text-[var(--ink-secondary)] focus:outline-none cursor-pointer sm:w-auto"
+            >
+              <option value="all">All categories</option>
+              {activeCategories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <div className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--hairline)] bg-[var(--sheet)] px-2.5 text-xs text-[var(--ink-secondary)]">
+          <div className="inline-flex h-9 w-full items-center gap-1.5 rounded-md border border-[var(--hairline)] bg-[var(--sheet)] px-2.5 text-xs text-[var(--ink-secondary)] sm:h-8 sm:w-auto">
             <SlidersHorizontal className="h-3 w-3 shrink-0 text-[var(--ink-muted)]" />
             <select
               aria-label="Sort subscriptions"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
-              className="bg-transparent text-xs text-[var(--ink)] focus:outline-none cursor-pointer"
+              className="w-full bg-transparent text-xs text-[var(--ink)] focus:outline-none cursor-pointer sm:w-auto"
             >
               <option value="renewal">Next due</option>
               <option value="cost_desc">Highest cost</option>
@@ -530,7 +532,7 @@ function LedgerPage() {
                     className="h-4 w-4 shrink-0 accent-[var(--pine)]"
                   />
                 )}
-                <ServiceMark name={sub.name} accentColor={sub.accentColor} />
+                <ServiceMark name={sub.name} websiteUrl={sub.websiteUrl || sub.cancelUrl} accentColor={sub.accentColor} />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="truncate text-[14px] font-medium text-[var(--ink)]">
@@ -655,7 +657,7 @@ function LedgerPage() {
 
                     <td className={`py-3 ${whatIfMode ? 'pl-1' : 'pl-4'} pr-3 align-middle`}>
                       <div className="flex items-center gap-3 min-w-0">
-                        <ServiceMark name={sub.name} accentColor={sub.accentColor} />
+                        <ServiceMark name={sub.name} websiteUrl={sub.websiteUrl || sub.cancelUrl} accentColor={sub.accentColor} />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="truncate text-[14px] font-medium text-[var(--ink)]">
@@ -766,8 +768,8 @@ function LedgerPage() {
         </div>
       </div>
 
-      {/* Subtle keyboard legend footer */}
-      <footer className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[var(--ink-muted)]">
+      {/* Subtle keyboard legend footer (desktop only — hidden on touch devices) */}
+      <footer className="hidden items-center justify-between gap-2 pt-1 text-xs text-[var(--ink-muted)] md:flex">
         <div className="flex flex-wrap items-center gap-3">
           <span>
             <kbd className="pare-kbd mr-1">N</kbd> Add

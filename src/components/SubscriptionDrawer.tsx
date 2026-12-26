@@ -213,12 +213,20 @@ export function SubscriptionDrawer({
         role="dialog"
         aria-modal="true"
         aria-label={isEditing ? `Edit ${subscription?.name}` : 'New subscription'}
-        className="flex h-full w-full max-w-[490px] flex-col border-l border-[var(--hairline)] bg-[var(--sheet)] shadow-2xl"
+        className="flex h-[100dvh] w-full max-w-[490px] flex-col border-l border-[var(--hairline)] bg-[var(--sheet)] shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--hairline)] px-5 py-4">
+        <div
+          className="flex items-center justify-between border-b border-[var(--hairline)] px-4 py-3.5 sm:px-5 sm:py-4"
+          style={{ paddingTop: 'max(0.875rem, env(safe-area-inset-top, 0px))' }}
+        >
           <div className="flex items-center gap-3 min-w-0">
-            <ServiceMark name={name || 'New'} accentColor={accentColor || null} size="md" />
+            <ServiceMark
+              name={name || 'New'}
+              websiteUrl={websiteUrl || cancelUrl}
+              accentColor={accentColor || null}
+              size="md"
+            />
             <div className="min-w-0">
               <h2 className="truncate text-[15px] font-semibold text-[var(--ink)]">
                 {isEditing ? subscription?.name : 'Add subscription'}
@@ -510,19 +518,33 @@ export function SubscriptionDrawer({
             {/* Links & Contract Metadata */}
             <div className="space-y-3 border-t border-[var(--hairline)] pt-4">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                Cancellation & Reference
+                Website, Cancellation & Reference
               </h3>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]">
-                  Direct cancellation URL
-                </label>
-                <input
-                  type="url"
-                  value={cancelUrl}
-                  onChange={(e) => setCancelUrl(e.target.value)}
-                  placeholder="https://example.com/billing/cancel"
-                  className="pare-input"
-                />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]">
+                    Website URL (used for icon)
+                  </label>
+                  <input
+                    type="url"
+                    value={websiteUrl}
+                    onChange={(e) => setWebsiteUrl(e.target.value)}
+                    placeholder="https://example.com"
+                    className="pare-input"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]">
+                    Direct cancellation URL
+                  </label>
+                  <input
+                    type="url"
+                    value={cancelUrl}
+                    onChange={(e) => setCancelUrl(e.target.value)}
+                    placeholder="https://example.com/cancel"
+                    className="pare-input"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -613,8 +635,11 @@ export function SubscriptionDrawer({
             )}
           </div>
 
-          {/* Footer */}
-          <div className="flex items-center justify-between border-t border-[var(--hairline)] bg-[var(--paper)] px-5 py-3.5">
+          {/* Footer with iOS safe-area bottom inset */}
+          <div
+            className="flex items-center justify-between border-t border-[var(--hairline)] bg-[var(--paper)] px-4 pt-3.5 sm:px-5"
+            style={{ paddingBottom: 'max(0.875rem, env(safe-area-inset-bottom, 0px))' }}
+          >
             {isEditing ? (
               confirmDelete ? (
                 <div className="flex items-center gap-2">

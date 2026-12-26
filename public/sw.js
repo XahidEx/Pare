@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'pare-v1'
+const CACHE_VERSION = 'pare-v2'
 const ASSET_CACHE = `${CACHE_VERSION}-assets`
 const PAGE_CACHE = `${CACHE_VERSION}-pages`
 
@@ -44,6 +44,7 @@ function isStaticAsset(pathname) {
   return (
     pathname.startsWith('/assets/') ||
     pathname.startsWith('/icons/') ||
+    pathname === '/api/icon' ||
     pathname === '/manifest.webmanifest' ||
     /\.(?:js|css|woff2?|png|svg|ico|webp)$/i.test(pathname)
   )
@@ -56,9 +57,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 
-  // Never intercept API, auth, or TanStack server-function calls in the SW;
-  // offline data reads & queued mutations are handled cleanly in IndexedDB.
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/_serverFn')) {
+  // Never intercept API, auth, or TanStack server-function calls in the SW
+  // (except /api/icon so cached website favicons work offline in the PWA).
+  if (
+    (url.pathname.startsWith('/api/') && url.pathname !== '/api/icon') ||
+    url.pathname.startsWith('/_serverFn')
+  ) {
     return
   }
 
