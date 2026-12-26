@@ -21,21 +21,20 @@ ENV HOST=0.0.0.0
 ENV PORT=3000
 ENV DATABASE_URL=file:/app/data/pare.db
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates gosu \
   && rm -rf /var/lib/apt/lists/* \
-  && groupadd --system pare \
-  && useradd --system --gid pare --home /app pare \
   && mkdir -p /app/data \
-  && chown -R pare:pare /app
+  && chown -R 1000:1000 /app
 
-COPY --from=build --chown=pare:pare /app/.output ./.output
-COPY --from=build --chown=pare:pare /app/package.json ./package.json
+COPY --from=build --chown=1000:1000 /app/.output ./.output
+COPY --from=build --chown=1000:1000 /app/package.json ./package.json
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
-USER pare
 EXPOSE 3000
 VOLUME ["/app/data"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD curl -fsS http://localhost:3000/api/health || exit 1
 
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["node", ".output/server/index.mjs"]
