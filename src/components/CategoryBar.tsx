@@ -1,14 +1,18 @@
 import { formatMoney } from '@/lib/currencies'
 import type { CategoryBreakdownItem } from '@/lib/ledger'
 
+// 10 distinct muted editorial swatches so categories never collide
 const EDITORIAL_BAR_SWATCHES = [
   '#1F5C45',
-  '#4A6B82',
+  '#3B6998',
   '#A1672A',
-  '#7D4F50',
-  '#5A6650',
-  '#746C80',
-  '#9A8A78',
+  '#8C4A52',
+  '#5A6B4C',
+  '#6E5A82',
+  '#2E7575',
+  '#9A7B4F',
+  '#6B7280',
+  '#B05A3C',
 ]
 
 export function CategoryBar({
@@ -40,25 +44,27 @@ export function CategoryBar({
         {categories.map((c, idx) => (
           <div
             key={c.category}
-            className="flex items-center justify-between gap-4 py-2 text-[13px]"
+            className="flex items-center justify-between gap-3 py-2.5 text-[13px]"
           >
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-start gap-2.5 min-w-0 sm:items-center">
               <span
-                className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+                className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-[2px] sm:mt-0"
                 style={{
                   backgroundColor: EDITORIAL_BAR_SWATCHES[idx % EDITORIAL_BAR_SWATCHES.length],
                 }}
               />
-              <span className="truncate font-medium text-[var(--ink)]">{c.category}</span>
-              <span className="shrink-0 text-xs text-[var(--ink-muted)] tabular">
-                {c.count} {c.count === 1 ? 'service' : 'services'}
-              </span>
+              <div className="min-w-0 sm:flex sm:items-baseline sm:gap-2">
+                <div className="font-medium text-[var(--ink)]">{c.category}</div>
+                <div className="text-xs text-[var(--ink-muted)] tabular">
+                  {c.count} {c.count === 1 ? 'service' : 'services'}
+                </div>
+              </div>
             </div>
-            <div className="flex items-baseline gap-3 shrink-0 tabular">
+            <div className="flex items-baseline gap-2.5 shrink-0 tabular">
               <span className="font-semibold text-[var(--ink)]">
                 {formatMoney(c.monthlyCents, currency)}/mo
               </span>
-              <span className="w-10 text-right text-xs text-[var(--ink-muted)]">
+              <span className="w-9 text-right text-xs text-[var(--ink-muted)]">
                 {c.sharePercent.toFixed(0)}%
               </span>
             </div>

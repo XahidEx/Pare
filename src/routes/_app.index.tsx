@@ -23,6 +23,7 @@ import {
   formatDateDisplay,
   formatShortCycle,
   monthlyEquivalentCents,
+  parseIsoDate,
 } from '@/lib/ledger'
 import { seedDemoDataFn } from '@/server/functions'
 import { CadenceStrip } from '@/components/CadenceStrip'
@@ -44,6 +45,7 @@ function LedgerPage() {
     fxRates,
     displayCurrency,
     setDisplayCurrency,
+    referenceToday,
     bulkSetStatus,
     refresh,
     openQuickAdd,
@@ -83,9 +85,18 @@ function LedgerPage() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  const referenceDate = useMemo(() => parseIsoDate(referenceToday), [referenceToday])
+
   const summary = useMemo(
-    () => computeLedgerSummary(subscriptions, displayCurrency, fxRates, excludedIds),
-    [subscriptions, displayCurrency, fxRates, excludedIds],
+    () =>
+      computeLedgerSummary(
+        subscriptions,
+        displayCurrency,
+        fxRates,
+        excludedIds,
+        referenceDate,
+      ),
+    [subscriptions, displayCurrency, fxRates, excludedIds, referenceDate],
   )
 
   const pinnedSubIds = useMemo(() => {
@@ -248,7 +259,7 @@ function LedgerPage() {
             >
               <Scissors className="h-3.5 w-3.5" />
               <span>What-if pare</span>
-              <kbd className="pare-kbd ml-0.5 hidden sm:inline-flex">W</kbd>
+              <kbd className="pare-kbd ml-0.5 hidden md:inline-flex">W</kbd>
             </button>
 
             <select
@@ -420,13 +431,19 @@ function LedgerPage() {
         <div className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {(
             [
-              ['all', `All (${summary.counts.total})`],
-              ['active', `Active (${summary.counts.active})`],
-              ['trial', `Trials (${summary.counts.trial})`],
-              ['paused', `Paused (${summary.counts.paused})`],
-              ['cancelled', `Cancelled (${summary.counts.cancelled})`],
-            ] as [StatusFilter, string][]
-          ).map(([key, label]) => (
+              ['all', `All (${summary.counts.total})`, true],
+              ['active', `Active (${summary.counts.active})`, true],
+              ['trial', `Trials (${summary.counts.trial})`, summary.counts.trial > 0 || statusFilter === 'trial'],
+              ['paused', `Paused (${summary.counts.paused})`, summary.counts.paused > 0 || statusFilter === 'paused'],
+              [
+                'cancelled',
+                `Cancelled (${summary.counts.cancelled})`,
+                summary.counts.cancelled > 0 || statusFilter === 'cancelled',
+              ],
+            ] as [StatusFilter, string, boolean][]
+          )
+            .filter(([, , visible]) => visible)
+            .map(([key, label]) => (
             <button
               key={key}
               type="button"
@@ -482,8 +499,8 @@ function LedgerPage() {
             </select>
           </div>
 
-          <div className="inline-flex h-9 w-full items-center gap-1.5 rounded-md border border-[var(--hairline)] bg-[var(--sheet)] px-2.5 text-xs text-[var(--ink-secondary)] sm:h-8 sm:w-auto">
-            <SlidersHorizontal className="h-3 w-3 shrink-0 text-[var(--ink-muted)]" />
+          <div className="inline-flex h-9 w-full items-center gap-2 rounded-md border border-[var(--hairline)] bg-[var(--sheet)] px-2.5 text-xs text-[var(--ink-secondary)] sm:h-8 sm:w-auto">
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]" />
             <select
               aria-label="Sort subscriptions"
               value={sortBy}
@@ -506,7 +523,7 @@ function LedgerPage() {
           const isInactive = sub.status === 'paused' || sub.status === 'cancelled'
           const shareCents = effectiveShareCents(sub)
           const monthlyCents = monthlyEquivalentCents(sub, displayCurrency, fxRates)
-          const dLeft = daysUntil(sub.nextRenewalDate)
+          const dLeft = daysUntil(sub.nextRenewalDate, referenceToday)
           const delta = computePriceDelta(historyBySubId[sub.id] ?? [])
 
           return (
@@ -620,7 +637,7 @@ function LedgerPage() {
                   displayCurrency,
                   fxRates,
                 )
-                const dLeft = daysUntil(sub.nextRenewalDate)
+                const dLeft = daysUntil(sub.nextRenewalDate, referenceToday)
                 const delta = computePriceDelta(historyBySubId[sub.id] ?? [])
 
                 return (

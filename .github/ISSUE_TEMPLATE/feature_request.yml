@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest an improvement or new capability for Pare
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the real-world subscription or workflow friction you're running into.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How would you expect this to work while keeping Pare calm and single-container self-hostable?
+    validations:
+      required: true

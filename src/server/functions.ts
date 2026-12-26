@@ -143,9 +143,17 @@ export const getAppBootstrapFn = createServerFn({ method: 'GET' })
         .orderBy(desc(apiKeys.createdAt)),
     ])
 
+    const proto = headers.get('x-forwarded-proto') || 'http'
+    const host = headers.get('x-forwarded-host') || headers.get('host')
+    const appOrigin =
+      process.env.PARE_URL?.trim().replace(/\/+$/, '') ||
+      (host ? `${proto}://${host}` : 'http://localhost:3000')
+
     return {
       state: 'ready' as const,
       localMode: ctx.localMode,
+      appOrigin,
+      serverToday: todayIso(),
       user: ctx.user,
       workspaces: ctx.workspaces,
       activeWorkspace: ctx.activeWorkspace,

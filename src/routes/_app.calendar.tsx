@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Calendar as CalendarIcon, Check, ChevronLeft, ChevronRight, Copy } from 'lucide-react'
 import { formatMoney } from '@/lib/currencies'
-import { buildMonthlyForecast, formatDateDisplay, todayIso } from '@/lib/ledger'
+import { buildMonthlyForecast, formatDateDisplay, parseIsoDate } from '@/lib/ledger'
 import { ServiceMark } from '@/components/ServiceMark'
 import { usePareApp } from '@/components/pare-context'
 
@@ -14,20 +14,23 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const WEEKDAYS_SHORT = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
 function CalendarPage() {
-  const { activeWorkspace, subscriptions, fxRates, displayCurrency, openEditDrawer } = usePareApp()
+  const {
+    activeWorkspace,
+    subscriptions,
+    fxRates,
+    displayCurrency,
+    appOrigin,
+    referenceToday,
+    openEditDrawer,
+  } = usePareApp()
   const [monthOffset, setMonthOffset] = useState(0)
   const [selectedDayIso, setSelectedDayIso] = useState<string | null>(null)
   const [copiedIcal, setCopiedIcal] = useState(false)
 
-  const [origin, setOrigin] = useState('')
-  useEffect(() => {
-    setOrigin(window.location.origin)
-  }, [])
-
   const targetDate = useMemo(() => {
-    const now = new Date()
-    return new Date(now.getFullYear(), now.getMonth() + monthOffset, 1, 12, 0, 0)
-  }, [monthOffset])
+    const base = parseIsoDate(referenceToday)
+    return new Date(base.getFullYear(), base.getMonth() + monthOffset, 1, 12, 0, 0)
+  }, [referenceToday, monthOffset])
 
   const year = targetDate.getFullYear()
   const month = targetDate.getMonth()
@@ -72,8 +75,8 @@ function CalendarPage() {
     return cells
   }, [year, month, monthKey])
 
-  const today = todayIso()
-  const icalUrl = `${origin}/api/v1/calendar/${activeWorkspace.calendarToken}.ics`
+  const today = referenceToday
+  const icalUrl = `${appOrigin}/api/v1/calendar/${activeWorkspace.calendarToken}.ics`
 
   function handleCopyIcal() {
     void navigator.clipboard.writeText(icalUrl)
@@ -278,7 +281,7 @@ function CalendarPage() {
                       >
                         <span className="truncate font-medium">{ev.name}</span>
                         <span className="shrink-0 tabular">
-                          {formatMoney(ev.amountCents, displayCurrency, true)}
+                          {formatMoney(ev.amountCents, displayCurrency)}
                         </span>
                       </button>
                     )

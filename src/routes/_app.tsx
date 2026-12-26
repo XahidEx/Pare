@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createFileRoute, Outlet, redirect, useRouter } from '@tanstack/react-router'
 import type { SubscriptionRow, SubscriptionStatus } from '@/db/schema'
 import type { CatalogService } from '@/lib/catalog'
+import { todayIso } from '@/lib/ledger'
 import {
   applyOutboxToData,
   enqueueOfflineMutation,
@@ -63,6 +64,17 @@ function PareLayoutComponent() {
   const [outbox, setOutbox] = useState<OfflineMutation[]>([])
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'error'>('idle')
   const [syncError, setSyncError] = useState<string | null>(null)
+  const [referenceToday, setReferenceToday] = useState<string>(
+    boot.serverToday || todayIso(),
+  )
+  const [appOrigin, setAppOrigin] = useState<string>(
+    boot.appOrigin || 'http://localhost:3000',
+  )
+
+  useEffect(() => {
+    setReferenceToday(todayIso())
+    setAppOrigin(window.location.origin)
+  }, [])
 
   const displayCurrency = currencyOverride || boot.activeWorkspace.defaultCurrency
 
@@ -284,6 +296,8 @@ function PareLayoutComponent() {
 
   const ctxValue: PareAppData = {
     localMode: boot.localMode,
+    appOrigin,
+    referenceToday,
     user: boot.user,
     workspaces: boot.workspaces,
     activeWorkspace: boot.activeWorkspace,

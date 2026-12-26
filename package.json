@@ -5,6 +5,25 @@
   "type": "module",
   "description": "Calm, self-hosted subscription ledger with price history, cash-flow forecasting, and household splits.",
   "license": "MIT",
+  "homepage": "https://github.com/XahidEx/Pare",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/XahidEx/Pare.git"
+  },
+  "bugs": {
+    "url": "https://github.com/XahidEx/Pare/issues"
+  },
+  "keywords": [
+    "subscriptions",
+    "self-hosted",
+    "personal-finance",
+    "budget",
+    "tanstack-start",
+    "sqlite",
+    "pwa",
+    "docker",
+    "mcp"
+  ],
   "packageManager": "pnpm@10.34.10",
   "engines": {
     "node": ">=22.0.0"
@@ -52,5 +71,10 @@
     "typescript": "^5.8.3",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "esbuild": ">=0.25.0"
+    }
   }
 }

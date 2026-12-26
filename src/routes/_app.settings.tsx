@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import {
   Bell,
@@ -41,6 +41,7 @@ function SettingsPage() {
     notificationChannels,
     apiKeys,
     localMode,
+    appOrigin,
     isOnline,
     pendingSyncCount,
     syncStatus,
@@ -81,13 +82,8 @@ function SettingsPage() {
   const [confirmClear, setConfirmClear] = useState(false)
   const [clearing, setClearing] = useState(false)
 
-  const [origin, setOrigin] = useState('')
-  useEffect(() => {
-    setOrigin(window.location.origin)
-  }, [])
-
-  const icalUrl = `${origin}/api/v1/calendar/${activeWorkspace.calendarToken}.ics`
-  const mcpUrl = `${origin}/api/mcp`
+  const icalUrl = `${appOrigin}/api/v1/calendar/${activeWorkspace.calendarToken}.ics`
+  const mcpUrl = `${appOrigin}/api/mcp`
 
   async function handleSaveWorkspace(e: React.FormEvent) {
     e.preventDefault()
@@ -218,7 +214,7 @@ function SettingsPage() {
       </header>
 
       {/* Workspace preferences & FX */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <form onSubmit={handleSaveWorkspace} className="pare-sheet space-y-4 p-5">
           <h2 className="text-sm font-semibold text-[var(--ink)]">Ledger preferences</h2>
 
@@ -296,11 +292,27 @@ function SettingsPage() {
             <p className="text-xs text-[var(--ink-secondary)]">
               Keep personal subscriptions separate from shared household or business bills.
             </p>
+            <div className="flex flex-wrap gap-1.5">
+              {workspaces.map((ws) => (
+                <button
+                  key={ws.id}
+                  type="button"
+                  onClick={() => selectWorkspace(ws.id)}
+                  className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                    ws.id === activeWorkspace.id
+                      ? 'border-[var(--pine-border)] bg-[var(--pine-soft)] text-[var(--pine)]'
+                      : 'border-[var(--hairline)] bg-[var(--paper)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {ws.name}
+                </button>
+              ))}
+            </div>
             <form onSubmit={handleCreateWorkspace} className="flex gap-2">
               <input
                 value={newWsName}
                 onChange={(e) => setNewWsName(e.target.value)}
-                placeholder="New workspace (e.g. Studio, Family)…"
+                placeholder="New workspace (e.g. Family)"
                 className="pare-input text-xs"
               />
               <button type="submit" disabled={creatingWs} className="pare-btn-secondary shrink-0">
@@ -351,8 +363,11 @@ function SettingsPage() {
           </div>
         </div>
 
-        <form onSubmit={handleAddChannel} className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+        <form onSubmit={handleAddChannel} className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
           <div className="sm:col-span-2">
+            <label className="mb-1 block text-[11px] font-medium text-[var(--ink-muted)]">
+              Channel
+            </label>
             <select
               value={chType}
               onChange={(e) => setChType(e.target.value as typeof chType)}
@@ -366,59 +381,86 @@ function SettingsPage() {
             </select>
           </div>
           <div className="sm:col-span-2">
+            <label className="mb-1 block text-[11px] font-medium text-[var(--ink-muted)]">
+              Label
+            </label>
             <input
               required
               value={chName}
               onChange={(e) => setChName(e.target.value)}
-              placeholder="Label"
+              placeholder="e.g. Phone"
               className="pare-input text-xs"
             />
           </div>
           <div className="sm:col-span-3">
+            <label className="mb-1 block text-[11px] font-medium text-[var(--ink-muted)]">
+              {chType === 'ntfy'
+                ? 'Topic'
+                : chType === 'gotify'
+                  ? 'Server URL'
+                  : chType === 'pushover'
+                    ? 'App token'
+                    : chType === 'webhook'
+                      ? 'Webhook URL'
+                      : 'Recipient email'}
+            </label>
             <input
               required
               value={chField1}
               onChange={(e) => setChField1(e.target.value)}
               placeholder={
                 chType === 'ntfy'
-                  ? 'Topic (e.g. pare-bills)'
+                  ? 'pare-bills'
                   : chType === 'gotify'
-                    ? 'Gotify URL'
+                    ? 'https://gotify.example.com'
                     : chType === 'pushover'
                       ? 'App token'
                       : chType === 'webhook'
-                        ? 'Webhook URL'
-                        : 'Recipient email'
+                        ? 'https://discord.com/api/webhooks/…'
+                        : 'you@example.com'
               }
               className="pare-input text-xs"
             />
           </div>
-          <div className="sm:col-span-3">
+          <div className="sm:col-span-2">
             {chType !== 'webhook' && (
-              <input
-                value={chField2}
-                onChange={(e) => setChField2(e.target.value)}
-                placeholder={
-                  chType === 'ntfy'
-                    ? 'Server (default ntfy.sh)'
+              <>
+                <label className="mb-1 block text-[11px] font-medium text-[var(--ink-muted)]">
+                  {chType === 'ntfy'
+                    ? 'Server'
                     : chType === 'gotify'
                       ? 'App token'
                       : chType === 'pushover'
                         ? 'User key'
-                        : 'smtp://user:pass@host:587 or Resend key'
-                }
-                className="pare-input text-xs"
-              />
+                        : 'SMTP / Resend'}
+                </label>
+                <input
+                  value={chField2}
+                  onChange={(e) => setChField2(e.target.value)}
+                  placeholder={
+                    chType === 'ntfy'
+                      ? 'https://ntfy.sh'
+                      : chType === 'gotify'
+                        ? 'App token'
+                        : chType === 'pushover'
+                          ? 'User key'
+                          : 'smtp://… or Resend key'
+                  }
+                  className="pare-input text-xs"
+                />
+              </>
             )}
           </div>
-          <div className="sm:col-span-1">
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-[11px] font-medium text-[var(--ink-muted)]">
+              Days before
+            </label>
             <input
               type="number"
               min={0}
               max={30}
               value={chDaysBefore}
               onChange={(e) => setChDaysBefore(e.target.value)}
-              title="Days before renewal"
               className="pare-input text-xs tabular"
             />
           </div>
@@ -473,7 +515,7 @@ function SettingsPage() {
       </section>
 
       {/* API Keys, MCP & Exports */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <div className="pare-sheet space-y-4 p-5">
           <div className="flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-[var(--ink-muted)]" />
@@ -490,7 +532,7 @@ function SettingsPage() {
               required
               value={newKeyName}
               onChange={(e) => setNewKeyName(e.target.value)}
-              placeholder="Key label (e.g. Claude Desktop, Homelab script)"
+              placeholder="Key label (e.g. Claude, scripts)"
               className="pare-input text-xs"
             />
             <button type="submit" className="pare-btn-secondary shrink-0 text-xs">
@@ -547,10 +589,10 @@ function SettingsPage() {
             </div>
           )}
 
-          <div className="space-y-1 rounded-md border border-[var(--hairline)] bg-[var(--paper)] p-3 font-mono-ledger text-[11px] text-[var(--ink-secondary)]">
-            <div>REST: {origin}/api/v1/subscriptions</div>
-            <div>OpenAPI: {origin}/api/v1/openapi/json</div>
-            <div>MCP: {mcpUrl}</div>
+          <div className="space-y-1 overflow-x-auto rounded-md border border-[var(--hairline)] bg-[var(--paper)] p-3 font-mono-ledger text-[11px] text-[var(--ink-secondary)]">
+            <div className="whitespace-nowrap">REST: {appOrigin}/api/v1/subscriptions</div>
+            <div className="whitespace-nowrap">OpenAPI: {appOrigin}/api/v1/openapi/json</div>
+            <div className="whitespace-nowrap">MCP: {mcpUrl}</div>
           </div>
         </div>
 
@@ -584,7 +626,7 @@ function SettingsPage() {
             </a>
           </div>
           <p className="text-[11px] text-[var(--ink-muted)]">
-            SQLite backups use atomic <code className="font-mono-ledger">VACUUM INTO</code>—safe
+            SQLite backups use atomic <code className="font-mono-ledger">VACUUM INTO</code> — safe
             to run while Pare is live.
           </p>
 

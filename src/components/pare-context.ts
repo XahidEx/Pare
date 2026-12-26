@@ -11,6 +11,8 @@ import type { UpsertSubscriptionPayload } from '@/lib/offline-store'
 
 export interface PareAppData {
   localMode: boolean
+  appOrigin: string
+  referenceToday: string
   user: { id: string; name: string; email: string }
   workspaces: WorkspaceRow[]
   activeWorkspace: WorkspaceRow

@@ -10,6 +10,7 @@ import {
   formatDateDisplay,
   isSinkingFundCandidate,
   monthlyEquivalentCents,
+  parseIsoDate,
 } from '@/lib/ledger'
 import { CadenceStrip } from '@/components/CadenceStrip'
 import { CategoryBar } from '@/components/CategoryBar'
@@ -21,12 +22,26 @@ export const Route = createFileRoute('/_app/forecast')({
 })
 
 function ForecastPage() {
-  const { activeWorkspace, subscriptions, historyBySubId, fxRates, displayCurrency, openEditDrawer } =
-    usePareApp()
+  const {
+    activeWorkspace,
+    subscriptions,
+    historyBySubId,
+    fxRates,
+    displayCurrency,
+    referenceToday,
+    openEditDrawer,
+  } = usePareApp()
 
   const summary = useMemo(
-    () => computeLedgerSummary(subscriptions, displayCurrency, fxRates),
-    [subscriptions, displayCurrency, fxRates],
+    () =>
+      computeLedgerSummary(
+        subscriptions,
+        displayCurrency,
+        fxRates,
+        new Set(),
+        parseIsoDate(referenceToday),
+      ),
+    [subscriptions, displayCurrency, fxRates, referenceToday],
   )
 
   const sinkingFundSubs = useMemo(
@@ -69,7 +84,7 @@ function ForecastPage() {
 
       <CadenceStrip forecast={summary.forecast} currency={displayCurrency} />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         {/* Sinking fund schedule */}
         <section className="pare-sheet p-5">
           <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-[var(--hairline)]">
@@ -199,12 +214,50 @@ function ForecastPage() {
         )}
       </section>
 
-      {/* Month-by-month ledger table */}
+      {/* Month-by-month ledger: compact stacked rows on mobile, crisp table on desktop */}
       <section className="pare-sheet overflow-hidden">
-        <div className="border-b border-[var(--hairline)] px-5 py-3.5">
+        <div className="border-b border-[var(--hairline)] px-4 py-3.5 sm:px-5">
           <h2 className="text-sm font-semibold text-[var(--ink)]">12-month cash-flow schedule</h2>
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Mobile stacked schedule (< 640px) */}
+        <div className="divide-y divide-[var(--hairline)] sm:hidden">
+          {summary.forecast.map((m) => {
+            const bigOnes = m.events.filter((e) => e.isAnnualOrInfrequent)
+            return (
+              <div key={`mob-${m.monthKey}`} className="flex items-start justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[13px] font-medium text-[var(--ink)] tabular">
+                      {m.fullLabel}
+                    </span>
+                    {m.isSpike && (
+                      <span className="rounded border border-[var(--ochre-border)] bg-[var(--ochre-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--ochre)]">
+                        Spike
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                    {bigOnes.length > 0
+                      ? bigOnes
+                          .map(
+                            (e) =>
+                              `${e.name} (${formatMoney(e.amountCents, displayCurrency, true)})`,
+                          )
+                          .join(', ')
+                      : `${m.events.length} renewal${m.events.length === 1 ? '' : 's'} · baseline`}
+                  </p>
+                </div>
+                <span className="shrink-0 text-[13px] font-semibold text-[var(--ink)] tabular">
+                  {formatMoney(m.totalCents, displayCurrency)}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* Desktop schedule table (>= 640px) */}
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[var(--hairline)] bg-[var(--paper)]/70 text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
@@ -219,7 +272,7 @@ function ForecastPage() {
                 const bigOnes = m.events.filter((e) => e.isAnnualOrInfrequent)
                 return (
                   <tr key={m.monthKey} className="hover:bg-[var(--hover)]">
-                    <td className="py-3 pl-5 pr-3 font-medium text-[var(--ink)] tabular">
+                    <td className="whitespace-nowrap py-3 pl-5 pr-3 font-medium text-[var(--ink)] tabular">
                       {m.fullLabel}
                       {m.isSpike && (
                         <span className="ml-2 rounded border border-[var(--ochre-border)] bg-[var(--ochre-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--ochre)]">

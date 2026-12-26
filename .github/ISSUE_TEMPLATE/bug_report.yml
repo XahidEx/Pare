@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a bug or unexpected behavior in Pare
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. See error
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Deployment method (Docker amd64/arm64, local Node), browser/OS (e.g. iOS Safari, Chrome), and Pare version/commit.
+      placeholder: "Docker arm64 · iOS 18 Safari · v0.1.0"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Relevant `docker compose logs` output or browser console errors (redact any secrets or personal data).

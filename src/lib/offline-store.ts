@@ -15,6 +15,8 @@ const OUTBOX_KEY = 'pare:outbox:v1'
 export interface CachedBootstrapSnapshot {
   state: 'ready'
   localMode: boolean
+  appOrigin?: string
+  serverToday?: string
   user: { id: string; name: string; email: string }
   workspaces: WorkspaceRow[]
   activeWorkspace: WorkspaceRow
