@@ -10,6 +10,7 @@ import {
   getCancelNoticeDeadline,
 } from '@/lib/ledger'
 import { applyOutboxToData, type OfflineMutation } from '@/lib/offline-store'
+import { parseSubscriptionJsonExport } from '@/lib/json-import'
 import { parseQuickAdd } from '@/lib/quick-add'
 import { SAMPLE_STATEMENT_CSV, detectRecurringFromStatement } from '@/lib/statement-parser'
 
@@ -234,5 +235,82 @@ describe('offline outbox state projector', () => {
     expect(res.subscriptions.find((s) => s.id === 'sub_existing')?.amountCents).toBe(1200)
     expect(res.historyBySubId.sub_existing?.[0]?.note).toBe('Offline hike')
     expect(res.subscriptions.find((s) => s.id === 'sub_offline_new')?.status).toBe('cancelled')
+  })
+})
+
+describe('SubTrackr JSON migration importer', () => {
+  it('losslessly maps SubTrackr JSON exports into Pare subscriptions', () => {
+    const sampleSubtrackr = JSON.stringify({
+      exported_at: '2026-12-26T20:19:05Z',
+      subscriptions: [
+        {
+          id: 11,
+          name: 'Grammarly',
+          label: '',
+          cost: 360,
+          original_currency: 'USD',
+          schedule: 'Annual',
+          schedule_interval: 1,
+          status: 'Active',
+          category: { name: 'Productivity' },
+          tags: [{ name: 'Writing' }],
+          autopay: false,
+          start_date: '2026-04-19T00:00:00Z',
+          renewal_date: '2027-04-19T00:00:00Z',
+          url: 'https://grammarly.com/',
+          notes: '3 Seats',
+          usage: 'High',
+          share_count: 1,
+        },
+        {
+          id: 10,
+          name: 'Dropbox',
+          cost: 12.57,
+          original_currency: 'USD',
+          schedule: 'Monthly',
+          status: 'Active',
+          category: { name: 'Cloud Storage' },
+          start_date: '2026-09-28T00:00:00Z',
+          renewal_date: '2026-12-28T00:00:00Z',
+          url: 'https://www.dropbox.com/',
+          autopay: false,
+          share_count: 2,
+        },
+        {
+          id: 12,
+          name: 'Riverside',
+          cost: 29,
+          original_currency: 'USD',
+          schedule: 'Monthly',
+          status: 'Active',
+          category: { name: 'Content Creation' },
+          start_date: '2025-09-15T00:00:00Z',
+          renewal_date: '2027-01-15T00:00:00Z',
+          usage: 'Low',
+        },
+      ],
+    })
+
+    const res = parseSubscriptionJsonExport(sampleSubtrackr, 'USD')
+    expect(res.source).toBe('subtrackr')
+    expect(res.items).toHaveLength(3)
+
+    const grammarly = res.items[0]
+    expect(grammarly.amountCents).toBe(36000)
+    expect(grammarly.billingCycle).toBe('yearly')
+    expect(grammarly.startedDate).toBe('2026-04-19')
+    expect(grammarly.nextRenewalDate).toBe('2027-04-19')
+    expect(grammarly.autopay).toBe(false)
+    expect(grammarly.notes).toContain('3 Seats')
+    expect(grammarly.notes).toContain('Usage: High')
+
+    const dropbox = res.items[1]
+    expect(dropbox.amountCents).toBe(1257)
+    expect(dropbox.category).toBe('Cloud & Domains')
+    expect(dropbox.splitCount).toBe(2)
+    expect(dropbox.cancelUrl).toContain('dropbox.com')
+
+    const riverside = res.items[2]
+    expect(riverside.category).toBe('Content Creation')
   })
 })

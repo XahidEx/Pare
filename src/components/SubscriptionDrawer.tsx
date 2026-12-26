@@ -412,6 +412,9 @@ export function SubscriptionDrawer({
                       {c}
                     </option>
                   ))}
+                  {category && !(CATEGORIES as readonly string[]).includes(category) && (
+                    <option value={category}>{category}</option>
+                  )}
                 </select>
               </div>
               <div>

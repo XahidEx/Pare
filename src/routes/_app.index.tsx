@@ -173,7 +173,11 @@ function LedgerPage() {
 
   const activeCategories = useMemo(() => {
     const set = new Set(subscriptions.map((s) => s.category))
-    return CATEGORIES.filter((c) => set.has(c))
+    const builtIn = CATEGORIES.filter((c) => set.has(c))
+    const custom = Array.from(set)
+      .filter((c) => !(CATEGORIES as readonly string[]).includes(c))
+      .sort()
+    return [...builtIn, ...custom]
   }, [subscriptions])
 
   if (subscriptions.length === 0) {

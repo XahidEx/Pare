@@ -374,19 +374,32 @@ export const importSubscriptionsBatchFn = createServerFn({ method: 'POST' })
   .validator(
     z.object({
       workspaceId: z.string(),
+      sourceLabel: z.string().max(80).optional(),
       items: z
         .array(
           z.object({
             name: z.string().min(1),
+            plan: z.string().nullable().optional(),
             category: z.string().default('Software'),
-            amountCents: z.number().int().min(1),
+            status: statusSchema.default('active'),
+            amountCents: z.number().int().min(0),
             currency: z.string().length(3).default('USD'),
             billingCycle: billingCycleSchema.default('monthly'),
+            cycleDays: z.number().int().min(1).max(1095).nullable().optional(),
+            splitCount: z.number().int().min(1).max(20).default(1),
             nextRenewalDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+            startedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+            trialEndsDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+            minimumTermEndDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+            cancellationNoticeDays: z.number().int().min(0).max(365).nullable().optional(),
+            autopay: z.boolean().default(true),
             cancelUrl: z.string().nullable().optional(),
             websiteUrl: z.string().nullable().optional(),
             accentColor: z.string().nullable().optional(),
             iconSlug: z.string().nullable().optional(),
+            customerNumber: z.string().nullable().optional(),
+            contractNumber: z.string().nullable().optional(),
+            notes: z.string().nullable().optional(),
           }),
         )
         .min(1),
@@ -396,35 +409,37 @@ export const importSubscriptionsBatchFn = createServerFn({ method: 'POST' })
     const ctx = await requireAuth(data.workspaceId)
     const now = new Date()
     const today = todayIso()
+    const historyNote = data.sourceLabel || 'Imported'
 
     for (const item of data.items) {
       const id = `sub_${crypto.randomUUID().replace(/-/g, '').slice(0, 14)}`
+      const effectiveStart = item.startedDate || today
       await db.insert(subscriptions).values({
         id,
         workspaceId: ctx.activeWorkspace.id,
         name: item.name,
-        plan: null,
+        plan: item.plan || null,
         category: item.category,
-        status: 'active',
+        status: item.status,
         amountCents: item.amountCents,
         currency: item.currency,
         billingCycle: item.billingCycle,
-        cycleDays: null,
-        splitCount: 1,
-        paidBy: null,
+        cycleDays: item.billingCycle === 'custom' ? item.cycleDays || 30 : null,
+        splitCount: item.splitCount,
+        paidBy: item.splitCount > 1 ? 'Shared' : null,
         nextRenewalDate: item.nextRenewalDate,
-        startedDate: today,
-        trialEndsDate: null,
-        minimumTermEndDate: null,
-        cancellationNoticeDays: null,
-        autopay: true,
+        startedDate: effectiveStart,
+        trialEndsDate: item.trialEndsDate || null,
+        minimumTermEndDate: item.minimumTermEndDate || null,
+        cancellationNoticeDays: item.cancellationNoticeDays ?? null,
+        autopay: item.autopay,
         cancelUrl: item.cancelUrl || null,
         websiteUrl: item.websiteUrl || null,
         iconSlug: item.iconSlug || null,
         accentColor: item.accentColor || null,
-        customerNumber: null,
-        contractNumber: null,
-        notes: 'Imported from bank statement.',
+        customerNumber: item.customerNumber || null,
+        contractNumber: item.contractNumber || null,
+        notes: item.notes ?? null,
         createdAt: now,
         updatedAt: now,
       })
@@ -434,8 +449,8 @@ export const importSubscriptionsBatchFn = createServerFn({ method: 'POST' })
         subscriptionId: id,
         amountCents: item.amountCents,
         currency: item.currency,
-        effectiveDate: today,
-        note: 'Imported from statement',
+        effectiveDate: effectiveStart,
+        note: historyNote,
         createdAt: now,
       })
     }
