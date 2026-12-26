@@ -1,0 +1,22 @@
+services:
+  pare:
+    # For prebuilt multi-arch (amd64 + arm64) images from GHCR, comment out `build: .`
+    # and uncomment the `image:` line below:
+    build: .
+    # image: ghcr.io/xahidex/pare:latest
+    container_name: pare
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      # Set to your public HTTPS URL when running behind Caddy / Traefik / Cloudflare Tunnel
+      - PARE_URL=http://localhost:3000
+      - DATABASE_URL=file:/app/data/pare.db
+      # Generate with: openssl rand -hex 32
+      # - BETTER_AUTH_SECRET=replace-with-32-byte-hex-secret
+      # Public sign-ups lock automatically after creating the first account
+      - PARE_ALLOW_SIGNUPS=false
+      # Set to true only on private networks (Tailscale/LAN) if you want single-user mode without login
+      - PARE_LOCAL_MODE=false

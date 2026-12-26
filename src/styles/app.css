@@ -1,0 +1,208 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  --paper: #f8f7f4;
+  --sheet: #ffffff;
+  --inset: #f1efe9;
+  --hover: #f4f2ec;
+  --hairline: #e5e2da;
+  --hairline-strong: #d4d0c5;
+  --ink: #161614;
+  --ink-secondary: #57554f;
+  --ink-muted: #8a867d;
+
+  --pine: #1f5c45;
+  --pine-hover: #174634;
+  --pine-soft: #e9f3ee;
+  --pine-border: #c3dfd0;
+
+  --ochre: #9c5908;
+  --ochre-soft: #fdf6ea;
+  --ochre-border: #edd7b0;
+
+  --rust: #a63427;
+  --rust-soft: #fcf1ef;
+  --rust-border: #ecc8c2;
+
+  --font-sans: "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html.dark {
+  --paper: #141413;
+  --sheet: #1b1b19;
+  --inset: #232320;
+  --hover: #252522;
+  --hairline: #2d2c28;
+  --hairline-strong: #3d3b36;
+  --ink: #f2f0ea;
+  --ink-secondary: #a8a49b;
+  --ink-muted: #76726a;
+
+  --pine: #5bb58d;
+  --pine-hover: #6fc59f;
+  --pine-soft: #1a2a23;
+  --pine-border: #284739;
+
+  --ochre: #e0a44d;
+  --ochre-soft: #292216;
+  --ochre-border: #4a3a1f;
+
+  --rust: #df776a;
+  --rust-soft: #2b1c1a;
+  --rust-border: #4e2d28;
+}
+
+@layer base {
+  html {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+
+  ::selection {
+    background-color: var(--pine-soft);
+    color: var(--ink);
+  }
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+}
+
+.font-mono-ledger {
+  font-family: var(--font-mono);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.pare-input {
+  width: 100%;
+  background-color: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.pare-input:hover {
+  border-color: var(--hairline-strong);
+}
+
+.pare-input:focus {
+  outline: none;
+  border-color: var(--pine);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pine) 14%, transparent);
+}
+
+.pare-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: var(--pine);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+html.dark .pare-btn-primary {
+  color: #0e1a15;
+}
+
+.pare-btn-primary:hover:not(:disabled) {
+  background-color: var(--pine-hover);
+}
+
+.pare-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pare-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: var(--sheet);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.48rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.pare-btn-secondary:hover:not(:disabled) {
+  background-color: var(--hover);
+  border-color: var(--hairline-strong);
+}
+
+.pare-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background-color: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.42rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pare-btn-ghost:hover:not(:disabled) {
+  background-color: var(--inset);
+  color: var(--ink);
+}
+
+.pare-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  padding: 0.2rem 0.35rem;
+  border-radius: 4px;
+  border: 1px solid var(--hairline);
+  background-color: var(--paper);
+  color: var(--ink-muted);
+}
+
+.pare-sheet {
+  background-color: var(--sheet);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+}
