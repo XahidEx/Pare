@@ -4,7 +4,7 @@ const OPENAPI_SPEC = {
   openapi: '3.1.0',
   info: {
     title: 'Pare API',
-    version: '0.1.0',
+    version: '0.2.0',
     description:
       'REST API for Pare — self-hosted subscription ledger with price history, household splits, and cash-flow forecasting.',
   },

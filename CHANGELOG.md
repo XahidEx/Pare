@@ -2,6 +2,19 @@
 
 All notable changes to Pare are documented in this file.
 
+## [0.2.0] - 2026-12-27
+
+### Added
+- **Optional public homepage & browser demo (`PARE_PUBLIC_SITE=true`):** Signed-out visitors at `/` see an editorial Pare homepage with a live interactive chart preview, and can test the full app at `/demo` inside an isolated browser sandbox (`sessionStorage`) without touching your database. Off by default on self-hosted installs.
+- **Redesigned logo & icon suite:** New Bound Folio mark shared across the header, auth screens, favicons, maskable Android icons, and full-bleed iOS Apple Touch icons.
+
+### Changed
+- **Import moved into Settings:** Simplified primary navigation to 4 tabs (`Ledger`, `Calendar`, `Forecast`, `Settings`). The local JSON and bank CSV/OFX importer now lives under **Settings → Import**, with `/import` redirecting there automatically.
+- **Refined controls & dark-mode parity:** Standardized toolbar/form button heights (`32px` / `36px`), added keyboard `:focus-visible` and `:active` states, replaced stark status filter pills with a recessed segmented control, and improved contrast on destructive confirmation actions in dark mode.
+
+### Fixed
+- **Chart hover layout shift:** Fixed the 12-month cash outflow bar strip shifting the subscription list below on hover by keeping a fixed-height breakdown row and eliminating flicker between bar gaps.
+
 ## [0.1.0] - 2026-12-27
 
 Initial open-source release.

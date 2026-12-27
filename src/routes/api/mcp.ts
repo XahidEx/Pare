@@ -96,7 +96,7 @@ export const Route = createFileRoute('/api/mcp')({
           return reply({
             protocolVersion: '2025-03-26',
             capabilities: { tools: {} },
-            serverInfo: { name: 'pare-mcp', version: '0.1.0' },
+            serverInfo: { name: 'pare-mcp', version: '0.2.0' },
           })
         }
 
