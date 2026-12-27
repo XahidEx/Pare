@@ -1,18 +1,23 @@
 import { useState } from 'react'
-import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router'
+import { PareWordmark } from '@/components/PareMark'
 import { authClient } from '@/lib/auth-client'
 import { getAppBootstrapFn } from '@/server/functions'
 
 export const Route = createFileRoute('/login')({
-  beforeLoad: async () => {
+  loader: async () => {
     const boot = await getAppBootstrapFn()
-    if (boot.state === 'needs_setup') throw redirect({ to: '/setup' })
+    if (boot.state === 'needs_setup' && !boot.publicSite) throw redirect({ to: '/setup' })
     if (boot.state === 'ready') throw redirect({ to: '/' })
+    return {
+      publicSite: boot.publicSite,
+    }
   },
   component: LoginPage,
 })
 
 function LoginPage() {
+  const { publicSite } = Route.useLoaderData()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -41,13 +46,14 @@ function LoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--paper)] px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-7">
-          <div className="mb-4 flex items-center gap-2.5">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--pine)] font-serif-editorial text-base font-medium text-[#f8f7f4]">
-              P
-            </span>
-            <span className="font-serif-editorial text-2xl font-medium tracking-tight text-[var(--ink)]">
-              Pare
-            </span>
+          <div className="mb-4">
+            {publicSite ? (
+              <Link to="/" className="inline-flex no-underline">
+                <PareWordmark size="md" />
+              </Link>
+            ) : (
+              <PareWordmark size="md" />
+            )}
           </div>
           <h1 className="font-serif-editorial text-3xl font-normal tracking-tight text-[var(--ink)]">
             Sign in
@@ -99,6 +105,23 @@ function LoginPage() {
             {submitting ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+
+        {publicSite && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
+            <Link
+              to="/demo"
+              className="font-medium text-[var(--pine)] no-underline hover:underline underline-offset-2"
+            >
+              Try live demo →
+            </Link>
+            <Link
+              to="/"
+              className="text-[var(--ink-secondary)] no-underline hover:text-[var(--ink)]"
+            >
+              Back to homepage
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
+import { PareWordmark } from '@/components/PareMark'
 import { CURRENCIES } from '@/lib/currencies'
 import { completeInitialSetupFn, getAppBootstrapFn } from '@/server/functions'
 
@@ -41,13 +42,8 @@ function SetupPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--paper)] px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-7">
-          <div className="mb-4 flex items-center gap-2.5">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--pine)] font-serif-editorial text-base font-medium text-[#f8f7f4]">
-              P
-            </span>
-            <span className="font-serif-editorial text-2xl font-medium tracking-tight text-[var(--ink)]">
-              Pare
-            </span>
+          <div className="mb-4">
+            <PareWordmark size="md" />
           </div>
           <h1 className="font-serif-editorial text-3xl font-normal tracking-tight text-[var(--ink)]">
             Set up your ledger

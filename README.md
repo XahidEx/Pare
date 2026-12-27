@@ -1,8 +1,12 @@
+<p align="left">
+  <img src="public/icons/icon.svg" alt="Pare logo" width="44" height="44" />
+</p>
+
 # Pare
 
-A calm, self-hosted subscription ledger. Know what hits your card before it does, catch silent price hikes, and plan ahead for annual renewals without handing your bank login to anyone.
+A self-hosted subscription ledger. Keep track of recurring charges, spot price increases over time, and plan ahead for quarterly or annual renewals in a single Docker container backed by SQLite.
 
-Runs in a single Docker container on embedded SQLite with zero external database setup. Built with **TanStack Start**, **Drizzle ORM**, **Better Auth**, and **Tailwind CSS v4**.
+Built with TanStack Start, Drizzle ORM, Better Auth, and Tailwind CSS v4.
 
 <p align="center">
   <img src="docs/screenshots/desktop-ledger.png" alt="Pare desktop ledger showing monthly commitment, 12-month cash outflow chart, trial and cancellation alerts, and subscriptions" width="100%" />
@@ -17,24 +21,24 @@ Runs in a single Docker container on embedded SQLite with zero external database
 
 ---
 
-## Features
+## What it does
 
-- **Automatic price history** — Editing a subscription's billed price automatically records a dated snapshot so you can track every price hike over time (`$12.99 → $14.99 → $16.99`) and see percentage deltas right in the ledger.
-- **Annual-spike forecast & sinking fund** — A 12-month cash-flow bar strip highlights months where quarterly or annual renewals spike above average, and calculates one monthly sinking-fund reserve so annual bills never surprise you.
-- **What-if pare mode (`W`)** — Check off subscriptions to preview monthly and yearly savings before cancelling.
-- **Personal & household workspaces + splits** — Separate personal expenses from shared household or studio bills, and track per-subscription cost splits (`1/2`, `1/4`, etc.).
-- **Natural-language quick add (`⌘K` or `N`)** — Type `Netflix 17.99/mo on the 14th` or `Linear 10/mo trial 14d` and hit Enter. Includes a local catalog with direct cancellation URLs.
-- **Privacy-safe website icons** — Fetches site icons once on your server (`/api/icon?domain=...`), caches them locally on disk (`/app/data/icons/`), and serves them offline in the PWA so your browser never pings third-party favicon APIs.
-- **Offline-ready mobile PWA** — Installable on iOS and Android home screens with self-hosted fonts (zero external CDN requests), IndexedDB ledger mirroring, and an offline edit outbox that syncs automatically via `/api/v1/sync` when reconnected.
-- **Lossless migration & local statement import** — Import existing JSON exports from **SubTrackr** or **Pare**, or drop a bank/credit-card CSV/OFX statement to detect recurring charges entirely in your browser.
-- **Locked by default & safe live backups** — Guided first-run setup creates your owner account and automatically locks public sign-ups (`PARE_ALLOW_SIGNUPS=false`), with rate-limited auth, tracked SQL migrations, and atomic live SQLite `VACUUM INTO` backups (`/api/v1/backup`).
-- **Free FX, alerts, iCal, REST & built-in MCP** — API-key-free ECB exchange rates (Frankfurter), daily deduplicated reminders via **ntfy**, **Gotify**, **Pushover**, **Discord/Slack/Webhooks**, and **Email (SMTP / Resend)**, tokenized `.ics` calendar feeds, OpenAPI REST endpoints, and a built-in Streamable HTTP MCP server (`/api/mcp`) inside the same process.
+- **Price history:** Whenever you change a subscription's price, Pare saves a dated snapshot so you can see increases over time (`$12.99 → $14.99 → $16.99`) and percentage changes in the ledger.
+- **12-month forecast & sinking fund:** Maps renewals across the next year, flags months where annual or quarterly bills spike above your average, and works out a single monthly amount to set aside for infrequent charges.
+- **What-if pare mode (`W`):** Check off subscriptions to preview monthly and annual savings before you cancel anything.
+- **Workspaces & splits:** Keep personal subscriptions separate from shared household or studio bills, with per-item splits (`1/2`, `1/4`, etc.).
+- **Quick add (`⌘K` or `N`):** Add entries in plain text (like `Netflix 17.99/mo on the 14th` or `Linear 10/mo trial 14d`) with a built-in service catalog and direct cancellation links.
+- **Local icon cache:** Fetches service favicons once on the server (`/api/icon?domain=...`) and caches them in `/app/data/icons/`, so your browser never calls third-party icon APIs.
+- **Offline mobile PWA:** Installable on iOS and Android with self-hosted fonts, IndexedDB caching, and an offline edit queue that syncs via `/api/v1/sync` once you're back online.
+- **Imports & backups:** Import JSON exports or scan bank CSV/OFX statements locally in your browser from **Settings → Import**, and pull live SQLite backups (`VACUUM INTO`) from `/api/v1/backup`.
+- **Single-user safe by default:** First visit opens `/setup` to create your account and locks public registration (`PARE_ALLOW_SIGNUPS=false`). Auth endpoints are rate-limited and schema upgrades run through tracked SQL migrations.
+- **FX, reminders, iCal, REST & MCP:** ECB exchange rates via Frankfurter (no API key needed), daily deduplicated alerts over ntfy, Gotify, Pushover, webhooks (Discord/Slack), or email (SMTP / Resend), tokenized `.ics` calendar feeds, an OpenAPI REST API, and an embedded Streamable HTTP MCP server at `/api/mcp`.
 
 ---
 
 ## Quick start (Docker)
 
-Multi-arch images (`linux/amd64` and `linux/arm64` — works out of the box on x86_64 servers, Raspberry Pi, and Oracle Cloud Ampere) are published to GitHub Container Registry:
+Multi-arch images (`linux/amd64` and `linux/arm64`) are published to GitHub Container Registry:
 
 ```yaml
 services:
@@ -58,9 +62,9 @@ services:
 docker compose up -d
 ```
 
-Put port `3000` behind Caddy, Traefik, Nginx, or Cloudflare Tunnel for HTTPS (required by browsers for PWA install and offline Service Worker support). On first visit, Pare opens `/setup` to create your account and locks sign-ups immediately after.
+Put port `3000` behind Caddy, Traefik, Nginx, or a Cloudflare Tunnel so browsers serve it over HTTPS (needed for PWA install and the offline Service Worker). On first visit, open `/setup` to create your account.
 
-To build from source instead of pulling the prebuilt image:
+To build from source instead:
 
 ```bash
 git clone https://github.com/XahidEx/Pare.git pare
@@ -70,34 +74,25 @@ docker compose up -d --build
 
 ---
 
-## Migrating from SubTrackr
-
-1. In SubTrackr, export your subscriptions as **JSON**.
-2. In Pare, open **Import → SubTrackr / Pare JSON**.
-3. Drop the `.json` file (or paste it directly), review the preview, and import.
-
-Start dates, renewal dates, schedules, currencies, splits, autopay flags, categories, usage, tags, and notes are preserved automatically.
-
----
-
 ## Configuration
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `PARE_URL` | `http://localhost:3000` | Public HTTPS URL where Pare is reached (used for auth callbacks, iCal links, and API snippets). |
-| `DATABASE_URL` | `file:/app/data/pare.db` | Local SQLite file path (recommended) or remote libSQL/Turso URL. |
+| `PARE_URL` | `http://localhost:3000` | Public URL where Pare is reached (used for auth callbacks, iCal links, and API snippets). |
+| `DATABASE_URL` | `file:/app/data/pare.db` | Local SQLite file path or remote libSQL / Turso URL. |
 | `BETTER_AUTH_SECRET` | auto-generated in `./data/.auth-secret` | 32-byte hex secret (`openssl rand -hex 32`) for signing session cookies. |
-| `PARE_ALLOW_SIGNUPS` | `false` | Public sign-ups lock automatically after the first owner account exists. Set `true` only to allow open registration. |
-| `PARE_LOCAL_MODE` | `false` | Set `true` **only** on private LAN/Tailscale networks if you want single-user mode without login. |
-| `PARE_SEED_DEMO` | `false` | In local mode, set `true` to seed realistic sample subscriptions on first boot. |
-| `PARE_DEFAULT_CURRENCY` | `USD` | Default ISO 4217 currency code for newly created workspaces. |
-| `PUID` / `PGID` | `1000` / `1000` | User/group ID used by the Docker entrypoint for `/app/data` ownership. |
+| `PARE_ALLOW_SIGNUPS` | `false` | Public sign-ups lock once the first owner account exists. Set `true` only to allow open registration. |
+| `PARE_PUBLIC_SITE` | `false` | Set `true` on a public demo deployment to show the Pare homepage to signed-out visitors at `/` and enable the in-browser `/demo` sandbox. |
+| `PARE_LOCAL_MODE` | `false` | Set `true` only on private LAN or Tailscale networks to run without login. |
+| `PARE_SEED_DEMO` | `false` | In local mode, seeds sample subscriptions on first boot. |
+| `PARE_DEFAULT_CURRENCY` | `USD` | Default ISO 4217 currency for newly created workspaces. |
+| `PUID` / `PGID` | `1000` / `1000` | User and group ID used by the Docker entrypoint for `/app/data`. |
 
 ---
 
-## REST API & built-in MCP
+## REST API & MCP
 
-Create a workspace API key in **Settings**, then pass it as a Bearer token:
+Create a workspace API key in **Settings**, then send it as a Bearer token:
 
 ```bash
 # List subscriptions
@@ -106,7 +101,7 @@ curl -H "Authorization: Bearer pare_..." https://pare.yourdomain.com/api/v1/subs
 # Summary, sinking fund, and 12-month forecast
 curl -H "Authorization: Bearer pare_..." https://pare.yourdomain.com/api/v1/summary
 
-# Live atomic SQLite backup (.db)
+# Live SQLite backup (.db)
 curl -H "Authorization: Bearer pare_..." -o pare-backup.db https://pare.yourdomain.com/api/v1/backup
 
 # OpenAPI 3.1 spec
@@ -131,7 +126,7 @@ cp .env.example .env
 pnpm dev
 ```
 
-Skip login locally with sample data while developing:
+To skip login locally and preload sample data:
 
 ```bash
 PARE_LOCAL_MODE=true PARE_SEED_DEMO=true pnpm dev
@@ -147,8 +142,8 @@ pnpm build
 
 ## Contributing & Security
 
-- Contributions are welcome—see [CONTRIBUTING.md](CONTRIBUTING.md).
-- To report a security issue privately, see [SECURITY.md](SECURITY.md).
+- Pull requests and bug reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- For security vulnerabilities, please report privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

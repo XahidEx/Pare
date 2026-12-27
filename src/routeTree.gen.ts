@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
@@ -20,6 +21,10 @@ import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiIconRouteImport } from './routes/api/icon'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
+import { Route as DemoIndexRouteImport } from './routes/demo.index'
+import { Route as DemoCalendarRouteImport } from './routes/demo.calendar'
+import { Route as DemoForecastRouteImport } from './routes/demo.forecast'
+import { Route as DemoSettingsRouteImport } from './routes/demo.settings'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiV1BackupRouteImport } from './routes/api/v1/backup'
 import { Route as ApiV1ExportRouteImport } from './routes/api/v1/export'
@@ -32,6 +37,11 @@ import { Route as ApiV1SubscriptionsIdRouteImport } from './routes/api/v1/subscr
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -84,6 +94,26 @@ const ApiMcpRoute = ApiMcpRouteImport.update({
   path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemoIndexRoute = DemoIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DemoRoute,
+} as any)
+const DemoCalendarRoute = DemoCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => DemoRoute,
+} as any)
+const DemoForecastRoute = DemoForecastRouteImport.update({
+  id: '/forecast',
+  path: '/forecast',
+  getParentRoute: () => DemoRoute,
+} as any)
+const DemoSettingsRoute = DemoSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DemoRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -132,6 +162,7 @@ const ApiV1SubscriptionsIdRoute = ApiV1SubscriptionsIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/demo': typeof DemoRouteWithChildren
   '/login': typeof LoginRoute
   '/setup': typeof SetupRoute
   '/calendar': typeof AppCalendarRoute
@@ -141,6 +172,10 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/icon': typeof ApiIconRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/demo/calendar': typeof DemoCalendarRoute
+  '/demo/forecast': typeof DemoForecastRoute
+  '/demo/settings': typeof DemoSettingsRoute
+  '/demo/': typeof DemoIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/backup': typeof ApiV1BackupRoute
   '/api/v1/export': typeof ApiV1ExportRoute
@@ -161,7 +196,11 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/api/icon': typeof ApiIconRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/demo/calendar': typeof DemoCalendarRoute
+  '/demo/forecast': typeof DemoForecastRoute
+  '/demo/settings': typeof DemoSettingsRoute
   '/': typeof AppIndexRoute
+  '/demo': typeof DemoIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/backup': typeof ApiV1BackupRoute
   '/api/v1/export': typeof ApiV1ExportRoute
@@ -175,6 +214,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/demo': typeof DemoRouteWithChildren
   '/login': typeof LoginRoute
   '/setup': typeof SetupRoute
   '/_app/calendar': typeof AppCalendarRoute
@@ -184,7 +224,11 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/api/icon': typeof ApiIconRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/demo/calendar': typeof DemoCalendarRoute
+  '/demo/forecast': typeof DemoForecastRoute
+  '/demo/settings': typeof DemoSettingsRoute
   '/_app/': typeof AppIndexRoute
+  '/demo/': typeof DemoIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/backup': typeof ApiV1BackupRoute
   '/api/v1/export': typeof ApiV1ExportRoute
@@ -199,6 +243,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/demo'
     | '/login'
     | '/setup'
     | '/calendar'
@@ -208,6 +253,10 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/icon'
     | '/api/mcp'
+    | '/demo/calendar'
+    | '/demo/forecast'
+    | '/demo/settings'
+    | '/demo/'
     | '/api/auth/$'
     | '/api/v1/backup'
     | '/api/v1/export'
@@ -228,7 +277,11 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/icon'
     | '/api/mcp'
+    | '/demo/calendar'
+    | '/demo/forecast'
+    | '/demo/settings'
     | '/'
+    | '/demo'
     | '/api/auth/$'
     | '/api/v1/backup'
     | '/api/v1/export'
@@ -241,6 +294,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/demo'
     | '/login'
     | '/setup'
     | '/_app/calendar'
@@ -250,7 +304,11 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/icon'
     | '/api/mcp'
+    | '/demo/calendar'
+    | '/demo/forecast'
+    | '/demo/settings'
     | '/_app/'
+    | '/demo/'
     | '/api/auth/$'
     | '/api/v1/backup'
     | '/api/v1/export'
@@ -264,6 +322,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  DemoRoute: typeof DemoRouteWithChildren
   LoginRoute: typeof LoginRoute
   SetupRoute: typeof SetupRoute
   ApiHealthRoute: typeof ApiHealthRoute
@@ -286,6 +345,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -357,6 +423,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/mcp'
       preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/demo/': {
+      id: '/demo/'
+      path: '/'
+      fullPath: '/demo/'
+      preLoaderRoute: typeof DemoIndexRouteImport
+      parentRoute: typeof DemoRoute
+    }
+    '/demo/calendar': {
+      id: '/demo/calendar'
+      path: '/calendar'
+      fullPath: '/demo/calendar'
+      preLoaderRoute: typeof DemoCalendarRouteImport
+      parentRoute: typeof DemoRoute
+    }
+    '/demo/forecast': {
+      id: '/demo/forecast'
+      path: '/forecast'
+      fullPath: '/demo/forecast'
+      preLoaderRoute: typeof DemoForecastRouteImport
+      parentRoute: typeof DemoRoute
+    }
+    '/demo/settings': {
+      id: '/demo/settings'
+      path: '/settings'
+      fullPath: '/demo/settings'
+      preLoaderRoute: typeof DemoSettingsRouteImport
+      parentRoute: typeof DemoRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -442,6 +536,22 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface DemoRouteChildren {
+  DemoCalendarRoute: typeof DemoCalendarRoute
+  DemoForecastRoute: typeof DemoForecastRoute
+  DemoSettingsRoute: typeof DemoSettingsRoute
+  DemoIndexRoute: typeof DemoIndexRoute
+}
+
+const DemoRouteChildren: DemoRouteChildren = {
+  DemoCalendarRoute: DemoCalendarRoute,
+  DemoForecastRoute: DemoForecastRoute,
+  DemoSettingsRoute: DemoSettingsRoute,
+  DemoIndexRoute: DemoIndexRoute,
+}
+
+const DemoRouteWithChildren = DemoRoute._addFileChildren(DemoRouteChildren)
+
 interface ApiV1SubscriptionsRouteChildren {
   ApiV1SubscriptionsIdRoute: typeof ApiV1SubscriptionsIdRoute
 }
@@ -455,6 +565,7 @@ const ApiV1SubscriptionsRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  DemoRoute: DemoRouteWithChildren,
   LoginRoute: LoginRoute,
   SetupRoute: SetupRoute,
   ApiHealthRoute: ApiHealthRoute,

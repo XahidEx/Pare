@@ -26,7 +26,7 @@ export interface ImportedJsonSubscription {
   customerNumber: string | null
   contractNumber: string | null
   notes: string | null
-  sourceFormat: 'subtrackr' | 'pare' | 'generic'
+  sourceFormat: 'pare' | 'generic'
 }
 
 const CATEGORY_NORMALIZATION: Record<string, string> = {
@@ -117,7 +117,7 @@ function mapStatus(raw: unknown): SubscriptionStatus {
 export function parseSubscriptionJsonExport(
   text: string,
   defaultCurrency = 'USD',
-): { source: 'subtrackr' | 'pare' | 'generic'; items: ImportedJsonSubscription[] } {
+): { source: 'pare' | 'generic'; items: ImportedJsonSubscription[] } {
   let parsed: unknown
   try {
     parsed = JSON.parse(text)
@@ -136,7 +136,7 @@ export function parseSubscriptionJsonExport(
     throw new Error('No subscriptions found in this JSON file.')
   }
 
-  const looksLikeSubtrackr =
+  const looksLikeSnakeCaseExport =
     typeof root?.exported_at === 'string' ||
     list.some((item) => {
       const r = item as Record<string, unknown>
@@ -144,18 +144,14 @@ export function parseSubscriptionJsonExport(
     })
 
   const looksLikePare =
-    !looksLikeSubtrackr &&
+    !looksLikeSnakeCaseExport &&
     (typeof root?.exportedAt === 'string' ||
       list.some((item) => {
         const r = item as Record<string, unknown>
         return 'amountCents' in r || 'nextRenewalDate' in r
       }))
 
-  const source: 'subtrackr' | 'pare' | 'generic' = looksLikeSubtrackr
-    ? 'subtrackr'
-    : looksLikePare
-      ? 'pare'
-      : 'generic'
+  const source: 'pare' | 'generic' = looksLikePare ? 'pare' : 'generic'
 
   const fallbackRenewal = addDaysIso(todayIso(), 14)
   const items: ImportedJsonSubscription[] = []
@@ -217,7 +213,7 @@ export function parseSubscriptionJsonExport(
       return
     }
 
-    // SubTrackr (and generic JSON) mapping
+    // Generic / third-party JSON mapping (supports snake_case and camelCase schemas)
     const rawCost = Number(r.cost ?? r.price ?? r.amount ?? 0)
     const amountCents = Number.isFinite(rawCost) ? Math.max(0, Math.round(rawCost * 100)) : 0
     const currency = String(r.original_currency || r.currency || defaultCurrency)
@@ -237,7 +233,7 @@ export function parseSubscriptionJsonExport(
 
     const plan = typeof r.label === 'string' && r.label.trim() ? r.label.trim() : null
 
-    // Combine SubTrackr notes + usage + tags cleanly without losing context
+    // Combine notes, usage, and tags without dropping metadata
     const noteParts: string[] = []
     if (typeof r.notes === 'string' && r.notes.trim()) {
       noteParts.push(r.notes.trim())
@@ -296,7 +292,7 @@ export function parseSubscriptionJsonExport(
           ? r.contract_number.trim()
           : null,
       notes: noteParts.length > 0 ? noteParts.join(' · ') : null,
-      sourceFormat: source,
+      sourceFormat: 'generic',
     })
   })
 

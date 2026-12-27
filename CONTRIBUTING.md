@@ -17,7 +17,7 @@ Open `http://localhost:3000`.
 
 ## Before Opening a Pull Request
 
-Run the full local check suite—the same commands run in CI:
+Run the same checks that CI runs:
 
 ```bash
 pnpm test
@@ -30,4 +30,4 @@ pnpm build
 - **Keep it self-hostable in one container:** Avoid adding mandatory external services (Redis, separate DB containers, third-party telemetry, or CDN-hosted assets).
 - **Keep money exact:** Store prices as integer cents (`amountCents`) and keep pure date/ledger logic in `src/lib/` with Vitest coverage.
 - **Schema changes:** Append a new entry to `MIGRATIONS` in `src/db/index.ts` alongside `src/db/schema.ts` so existing SQLite databases upgrade cleanly without data loss.
-- **Respect the aesthetic:** Favor restrained typography, `tabular-nums` alignment, hairline hierarchy, and crisp light/dark parity over heavy shadows or decorative gradients.
+- **Keep the UI quiet:** Stick to the existing color tokens, `tabular-nums` alignment, and light/dark parity rather than adding heavy shadows or gradients.

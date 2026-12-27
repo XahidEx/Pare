@@ -3,7 +3,6 @@ import { Link, useRouterState } from '@tanstack/react-router'
 import {
   Calendar,
   CloudOff,
-  FileUp,
   List,
   LogOut,
   Moon,
@@ -15,11 +14,15 @@ import {
 } from 'lucide-react'
 import type { WorkspaceRow } from '@/db/schema'
 import { authClient } from '@/lib/auth-client'
+import { PareWordmark } from './PareMark'
 
 interface AppShellProps {
   workspaces: WorkspaceRow[]
   activeWorkspace: WorkspaceRow
   localMode: boolean
+  demoMode?: boolean
+  basePath?: '' | '/demo'
+  topBanner?: ReactNode
   userEmail: string
   isOnline: boolean
   pendingSyncCount: number
@@ -31,17 +34,19 @@ interface AppShellProps {
 }
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Ledger', icon: List },
-  { to: '/calendar', label: 'Calendar', icon: Calendar },
-  { to: '/forecast', label: 'Forecast', icon: TrendingUp },
-  { to: '/import', label: 'Import', icon: FileUp },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { segment: '', label: 'Ledger', icon: List },
+  { segment: '/calendar', label: 'Calendar', icon: Calendar },
+  { segment: '/forecast', label: 'Forecast', icon: TrendingUp },
+  { segment: '/settings', label: 'Settings', icon: Settings },
 ] as const
 
 export function AppShell({
   workspaces,
   activeWorkspace,
   localMode,
+  demoMode = false,
+  basePath = '',
+  topBanner,
   userEmail,
   isOnline,
   pendingSyncCount,
@@ -96,10 +101,26 @@ export function AppShell({
     window.location.href = '/login'
   }
 
-  const showSyncPill = !isOnline || pendingSyncCount > 0 || syncStatus === 'syncing'
+  const showSyncPill = !demoMode && (!isOnline || pendingSyncCount > 0 || syncStatus === 'syncing')
+
+  function navTarget(segment: (typeof NAV_ITEMS)[number]['segment']) {
+    if (basePath === '/demo') {
+      return segment === '' ? '/demo' : (`/demo${segment}` as const)
+    }
+    return (segment === '' ? '/' : segment) as '/' | '/calendar' | '/forecast' | '/settings'
+  }
+
+  function isNavActive(segment: (typeof NAV_ITEMS)[number]['segment']) {
+    const target = navTarget(segment)
+    if (segment === '') {
+      return pathname === target || pathname === `${target}/`
+    }
+    return pathname.startsWith(target)
+  }
 
   return (
     <div className="min-h-[100dvh] bg-[var(--paper)] text-[var(--ink)]">
+      {topBanner}
       {/* Quiet top bar with iOS standalone safe-area inset */}
       <header
         className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-[var(--paper)]/92 backdrop-blur-md"
@@ -109,14 +130,10 @@ export function AppShell({
           <div className="flex items-center gap-2.5 sm:gap-5 min-w-0">
             <Link
               to="/"
-              className="flex items-center gap-2 text-[var(--ink)] no-underline shrink-0"
+              className="flex items-center text-[var(--ink)] no-underline shrink-0"
+              title={demoMode ? 'Back to Pare homepage' : 'Pare Ledger'}
             >
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-[5px] bg-[var(--pine)] font-serif-editorial text-sm font-medium text-[#f8f7f4] dark:text-[#0e1a15]">
-                P
-              </span>
-              <span className="font-serif-editorial text-[19px] font-medium tracking-tight">
-                Pare
-              </span>
+              <PareWordmark size="sm" />
             </Link>
 
             {/* Workspace selector */}
@@ -125,7 +142,7 @@ export function AppShell({
                 aria-label="Active workspace"
                 value={activeWorkspace.id}
                 onChange={(e) => onSelectWorkspace(e.target.value)}
-                className="max-w-[125px] truncate rounded-md border border-[var(--hairline)] bg-[var(--sheet)] px-2 py-1 text-xs font-medium text-[var(--ink)] hover:border-[var(--hairline-strong)] focus:outline-none cursor-pointer sm:max-w-none sm:px-2.5"
+                className="h-8 max-w-[125px] truncate rounded-md border border-[var(--hairline-strong)] bg-[var(--sheet)] px-2 text-xs font-medium text-[var(--ink)] hover:border-[var(--ink-muted)] focus:border-[var(--pine)] focus:outline-none cursor-pointer sm:max-w-none sm:px-2.5"
               >
                 {workspaces.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -134,7 +151,7 @@ export function AppShell({
                 ))}
               </select>
             ) : (
-              <span className="hidden sm:inline-block rounded-md border border-[var(--hairline)] bg-[var(--sheet)] px-2.5 py-1 text-xs text-[var(--ink-secondary)]">
+              <span className="hidden sm:inline-flex h-8 items-center rounded-md border border-[var(--hairline)] bg-[var(--sheet)] px-2.5 text-xs text-[var(--ink-secondary)]">
                 {activeWorkspace.name}
               </span>
             )}
@@ -142,13 +159,13 @@ export function AppShell({
             {/* Desktop primary navigation */}
             <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
               {NAV_ITEMS.map((item) => {
-                const active =
-                  item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)
+                const to = navTarget(item.segment)
+                const active = isNavActive(item.segment)
                 return (
                   <Link
-                    key={item.to}
-                    to={item.to}
-                    className={`rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors no-underline ${
+                    key={to}
+                    to={to}
+                    className={`inline-flex h-8 items-center rounded-md px-2.5 text-[13px] font-medium transition-colors no-underline ${
                       active
                         ? 'bg-[var(--inset)] text-[var(--ink)]'
                         : 'text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--inset)]/60'
@@ -203,30 +220,31 @@ export function AppShell({
             <button
               type="button"
               onClick={onOpenQuickAdd}
-              className="pare-btn-primary text-xs"
+              title="Quick add subscription (⌘K or N)"
+              className="pare-btn-primary pare-btn-sm"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add</span>
-              <span className="hidden sm:inline font-mono-ledger text-[10px] opacity-75 ml-0.5">
+              <kbd className="hidden sm:inline-flex items-center rounded bg-white/15 px-1 py-0.5 font-mono-ledger text-[10px] leading-none dark:bg-black/15">
                 ⌘K
-              </span>
+              </kbd>
             </button>
 
             <button
               type="button"
               onClick={toggleTheme}
-              className="pare-btn-ghost px-2"
+              className="pare-btn-ghost pare-btn-icon"
               aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
               title={dark ? 'Paper (light) mode' : 'Charcoal (dark) mode'}
             >
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            {!localMode && (
+            {!localMode && !demoMode && (
               <button
                 type="button"
                 onClick={() => void handleSignOut()}
-                className="pare-btn-ghost px-2"
+                className="pare-btn-ghost pare-btn-icon"
                 title={`Sign out (${userEmail})`}
                 aria-label="Sign out"
               >
@@ -250,14 +268,15 @@ export function AppShell({
         className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--hairline)] bg-[var(--paper)]/96 backdrop-blur-md md:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-4">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
-            const active = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)
+            const to = navTarget(item.segment)
+            const active = isNavActive(item.segment)
             return (
               <Link
-                key={item.to}
-                to={item.to}
+                key={to}
+                to={to}
                 className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium no-underline transition-colors ${
                   active ? 'text-[var(--pine)]' : 'text-[var(--ink-muted)]'
                 }`}

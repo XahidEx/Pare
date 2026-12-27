@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Plus, Search, Sparkles, X } from 'lucide-react'
+import { ArrowRight, Plus, Search, X } from 'lucide-react'
 import { SERVICE_CATALOG, type CatalogService } from '@/lib/catalog'
 import { formatMoney } from '@/lib/currencies'
 import { formatDateDisplay, formatShortCycle } from '@/lib/ledger'
@@ -176,7 +176,7 @@ export function QuickAddModal({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSaveParsed()}
-                className="pare-btn-primary shrink-0"
+                className="pare-btn-primary pare-btn-sm shrink-0"
               >
                 {saving ? 'Adding…' : 'Add'}
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -192,8 +192,7 @@ export function QuickAddModal({
             <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
               {query.trim() ? 'Catalog matches' : 'Popular services (with direct cancel links)'}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ink-muted)]">
-              <Sparkles className="h-3 w-3" />
+            <span className="text-[11px] text-[var(--ink-muted)]">
               Type price + cycle to add instantly
             </span>
           </div>

@@ -55,6 +55,10 @@ export function isLocalMode(): boolean {
   return process.env.PARE_LOCAL_MODE === 'true'
 }
 
+export function isPublicSiteEnabled(): boolean {
+  return process.env.PARE_PUBLIC_SITE === 'true'
+}
+
 export function hashApiKey(rawKey: string): string {
   return crypto.createHash('sha256').update(rawKey).digest('hex')
 }

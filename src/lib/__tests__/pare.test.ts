@@ -238,9 +238,9 @@ describe('offline outbox state projector', () => {
   })
 })
 
-describe('SubTrackr JSON migration importer', () => {
-  it('losslessly maps SubTrackr JSON exports into Pare subscriptions', () => {
-    const sampleSubtrackr = JSON.stringify({
+describe('JSON subscription importer', () => {
+  it('maps generic snake_case JSON exports into Pare subscriptions', () => {
+    const sampleExport = JSON.stringify({
       exported_at: '2026-12-26T20:19:05Z',
       subscriptions: [
         {
@@ -291,8 +291,8 @@ describe('SubTrackr JSON migration importer', () => {
       ],
     })
 
-    const res = parseSubscriptionJsonExport(sampleSubtrackr, 'USD')
-    expect(res.source).toBe('subtrackr')
+    const res = parseSubscriptionJsonExport(sampleExport, 'USD')
+    expect(res.source).toBe('generic')
     expect(res.items).toHaveLength(3)
 
     const grammarly = res.items[0]

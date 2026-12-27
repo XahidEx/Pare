@@ -23,16 +23,26 @@ import {
   updateSubscriptionFn,
 } from '@/server/functions'
 import { AppShell } from '@/components/AppShell'
+import { HomePage } from '@/components/HomePage'
 import { QuickAddModal } from '@/components/QuickAddModal'
 import { SubscriptionDrawer } from '@/components/SubscriptionDrawer'
 import { PareContext, type PareAppData } from '@/components/pare-context'
 
 export const Route = createFileRoute('/_app')({
-  loader: async () => {
+  loader: async ({ location }) => {
     try {
       const boot = await getAppBootstrapFn()
-      if (boot.state === 'needs_setup') throw redirect({ to: '/setup' })
-      if (boot.state === 'unauthenticated') throw redirect({ to: '/login' })
+      if (boot.state !== 'ready') {
+        if (boot.publicSite && (location.pathname === '/' || location.pathname === '')) {
+          return {
+            state: 'public_home' as const,
+            serverToday: boot.serverToday,
+            appOrigin: boot.appOrigin,
+          }
+        }
+        if (boot.state === 'needs_setup') throw redirect({ to: '/setup' })
+        throw redirect({ to: '/login' })
+      }
       return { ...boot, fromOfflineCache: false }
     } catch (err) {
       // Preserve TanStack Router redirects
@@ -47,11 +57,20 @@ export const Route = createFileRoute('/_app')({
       throw err
     }
   },
-  component: PareLayoutComponent,
+  component: PareRouteEntry,
 })
 
-function PareLayoutComponent() {
+function PareRouteEntry() {
   const boot = Route.useLoaderData()
+  if (boot.state === 'public_home') {
+    return <HomePage serverToday={boot.serverToday} />
+  }
+  return <PareLayoutComponent boot={boot} />
+}
+
+type ReadyBootData = Exclude<ReturnType<typeof Route.useLoaderData>, { state: 'public_home' }>
+
+function PareLayoutComponent({ boot }: { boot: ReadyBootData }) {
   const router = useRouter()
 
   const [currencyOverride, setCurrencyOverride] = useState<string | null>(null)

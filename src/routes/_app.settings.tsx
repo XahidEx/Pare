@@ -27,6 +27,7 @@ import {
   testNotificationChannelFn,
   updateWorkspaceSettingsFn,
 } from '@/server/functions'
+import { ImportPanel } from '@/components/ImportPanel'
 import { usePareApp } from '@/components/pare-context'
 
 export const Route = createFileRoute('/_app/settings')({
@@ -327,14 +328,14 @@ function SettingsPage() {
               <div>
                 <h2 className="text-sm font-semibold text-[var(--ink)]">Exchange rates</h2>
                 <p className="text-xs text-[var(--ink-muted)]">
-                  Powered by free ECB rates (Frankfurter) — no API key needed.
+                  Free ECB rates via Frankfurter. No API key required.
                 </p>
               </div>
               <button
                 type="button"
                 disabled={syncingFx}
                 onClick={() => void handleSyncFx()}
-                className="pare-btn-secondary text-xs shrink-0"
+                className="pare-btn-secondary pare-btn-sm shrink-0"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${syncingFx ? 'animate-spin' : ''}`} />
                 Sync rates
@@ -465,7 +466,7 @@ function SettingsPage() {
             />
           </div>
           <div className="sm:col-span-1">
-            <button type="submit" disabled={savingCh} className="pare-btn-primary w-full text-xs">
+            <button type="submit" disabled={savingCh} className="pare-btn-primary w-full">
               Add
             </button>
           </div>
@@ -486,11 +487,11 @@ function SettingsPage() {
                     {ch.daysBefore}d notice
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => void handleTestChannel(ch.id)}
-                    className="pare-btn-ghost text-xs"
+                    className="pare-btn-ghost pare-btn-sm"
                   >
                     <Send className="h-3 w-3" /> Test
                   </button>
@@ -502,7 +503,7 @@ function SettingsPage() {
                       })
                       await refresh()
                     }}
-                    className="pare-btn-ghost text-xs text-[var(--rust)]"
+                    className="pare-btn-danger-ghost pare-btn-icon"
                     aria-label={`Remove ${ch.name}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -522,7 +523,7 @@ function SettingsPage() {
             <div>
               <h2 className="text-sm font-semibold text-[var(--ink)]">REST API & built-in MCP</h2>
               <p className="text-xs text-[var(--ink-muted)]">
-                Single server — use the same API key for REST or AI assistants over Streamable HTTP.
+                Use the same workspace key for REST requests or MCP clients over Streamable HTTP.
               </p>
             </div>
           </div>
@@ -535,7 +536,7 @@ function SettingsPage() {
               placeholder="Key label (e.g. Claude, scripts)"
               className="pare-input text-xs"
             />
-            <button type="submit" className="pare-btn-secondary shrink-0 text-xs">
+            <button type="submit" className="pare-btn-secondary shrink-0">
               Generate
             </button>
           </form>
@@ -580,7 +581,7 @@ function SettingsPage() {
                       })
                       await refresh()
                     }}
-                    className="pare-btn-ghost text-xs text-[var(--rust)]"
+                    className="pare-btn-danger-ghost pare-btn-sm"
                   >
                     Revoke
                   </button>
@@ -608,29 +609,29 @@ function SettingsPage() {
           <div className="flex flex-wrap gap-2">
             <a
               href={`/api/v1/export?format=csv&workspaceId=${activeWorkspace.id}`}
-              className="pare-btn-secondary text-xs no-underline"
+              className="pare-btn-secondary pare-btn-sm no-underline"
             >
               <Download className="h-3.5 w-3.5" /> Export CSV
             </a>
             <a
               href={`/api/v1/export?format=json&workspaceId=${activeWorkspace.id}`}
-              className="pare-btn-secondary text-xs no-underline"
+              className="pare-btn-secondary pare-btn-sm no-underline"
             >
               <Download className="h-3.5 w-3.5" /> Export JSON
             </a>
-            <a href="/api/v1/backup" className="pare-btn-secondary text-xs no-underline">
+            <a href="/api/v1/backup" className="pare-btn-secondary pare-btn-sm no-underline">
               <Database className="h-3.5 w-3.5" /> SQLite backup (.db)
             </a>
-            <a href={icalUrl} className="pare-btn-secondary text-xs no-underline">
+            <a href={icalUrl} className="pare-btn-secondary pare-btn-sm no-underline">
               <Download className="h-3.5 w-3.5" /> Download .ics
             </a>
           </div>
           <p className="text-[11px] text-[var(--ink-muted)]">
-            SQLite backups use atomic <code className="font-mono-ledger">VACUUM INTO</code> — safe
-            to run while Pare is live.
+            SQLite backups use <code className="font-mono-ledger">VACUUM INTO</code>, safe to run
+            while Pare is live.
           </p>
 
-          <div className="flex items-center justify-between gap-3 rounded-md border border-[var(--hairline)] bg-[var(--paper)] px-3 py-2.5 text-xs">
+          <div className="flex items-center justify-between gap-3 rounded-md border border-[var(--hairline)] bg-[var(--paper)] px-3 py-2 text-xs">
             <div className="flex items-center gap-2 text-[var(--ink-secondary)]">
               {isOnline ? (
                 <Wifi className="h-3.5 w-3.5 text-[var(--pine)]" />
@@ -646,7 +647,7 @@ function SettingsPage() {
               type="button"
               disabled={!isOnline || syncStatus === 'syncing'}
               onClick={() => void syncNow()}
-              className="pare-btn-ghost py-1 text-xs"
+              className="pare-btn-ghost pare-btn-sm"
             >
               <RefreshCw
                 className={`h-3 w-3 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`}
@@ -692,14 +693,14 @@ function SettingsPage() {
                       setClearing(false)
                     }
                   }}
-                  className="rounded-md bg-[var(--rust)] px-2.5 py-1.5 text-xs font-medium text-white cursor-pointer"
+                  className="pare-btn-danger pare-btn-sm"
                 >
                   {clearing ? 'Clearing…' : 'Confirm clear'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
-                  className="pare-btn-ghost text-xs"
+                  className="pare-btn-ghost pare-btn-sm"
                 >
                   Cancel
                 </button>
@@ -708,7 +709,7 @@ function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="pare-btn-ghost shrink-0 text-xs text-[var(--rust)] hover:bg-[var(--rust-soft)]"
+                className="pare-btn-danger-ghost pare-btn-sm shrink-0"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Clear all
@@ -717,6 +718,9 @@ function SettingsPage() {
           </div>
         </div>
       </section>
+
+      {/* Local JSON & bank statement importer */}
+      <ImportPanel />
     </div>
   )
 }

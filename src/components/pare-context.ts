@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type {
+  BillingCycle,
   NotificationChannelRow,
   PriceHistoryRow,
   SubscriptionRow,
@@ -9,8 +10,35 @@ import type {
 import type { CatalogService } from '@/lib/catalog'
 import type { UpsertSubscriptionPayload } from '@/lib/offline-store'
 
+export interface ImportBatchItem {
+  name: string
+  plan: string | null
+  category: string
+  status: SubscriptionStatus
+  amountCents: number
+  currency: string
+  billingCycle: BillingCycle
+  cycleDays: number | null
+  splitCount: number
+  nextRenewalDate: string
+  startedDate: string | null
+  trialEndsDate: string | null
+  minimumTermEndDate: string | null
+  cancellationNoticeDays: number | null
+  autopay: boolean
+  cancelUrl: string | null
+  websiteUrl: string | null
+  accentColor: string | null
+  iconSlug: string | null
+  customerNumber: string | null
+  contractNumber: string | null
+  notes: string | null
+}
+
 export interface PareAppData {
   localMode: boolean
+  demoMode?: boolean
+  basePath?: '' | '/demo'
   appOrigin: string
   referenceToday: string
   user: { id: string; name: string; email: string }
@@ -37,7 +65,7 @@ export interface PareAppData {
   syncStatus: 'idle' | 'syncing' | 'error'
   syncError: string | null
   syncNow: () => Promise<void>
-  // Offline-capable mutations
+  // Mutations
   saveSubscription: (
     input: Omit<UpsertSubscriptionPayload, 'id'>,
     existingId?: string,
@@ -47,6 +75,15 @@ export interface PareAppData {
     ids: string[],
     status: SubscriptionStatus,
   ) => Promise<{ queuedOffline: boolean }>
+  seedSample?: () => Promise<void>
+  importBatch?: (items: ImportBatchItem[], sourceLabel: string) => Promise<{ importedCount: number }>
+  updateWorkspace?: (params: {
+    name: string
+    defaultCurrency: string
+    dateFormat: WorkspaceRow['dateFormat']
+  }) => Promise<void>
+  createWorkspace?: (name: string) => Promise<void>
+  clearWorkspace?: () => Promise<void>
   // UI actions
   refresh: () => Promise<void>
   openQuickAdd: () => void
@@ -59,6 +96,6 @@ export const PareContext = createContext<PareAppData | null>(null)
 
 export function usePareApp(): PareAppData {
   const ctx = useContext(PareContext)
-  if (!ctx) throw new Error('usePareApp must be used inside /_app layout')
+  if (!ctx) throw new Error('usePareApp must be used inside Pare layout')
   return ctx
 }

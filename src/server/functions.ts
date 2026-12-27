@@ -13,7 +13,7 @@ import {
   type PriceHistoryRow,
   type SubscriptionRow,
 } from '@/db/schema'
-import { auth, generateToken, hashApiKey, isLocalMode } from '@/lib/auth'
+import { auth, generateToken, hashApiKey, isLocalMode, isPublicSiteEnabled } from '@/lib/auth'
 import { todayIso } from '@/lib/ledger'
 import {
   createWorkspaceForUser,
@@ -73,18 +73,42 @@ async function requireAuth(workspaceId?: string | null) {
   return ctx
 }
 
+function resolveOriginFromHeaders(headers: Headers): string {
+  const proto = headers.get('x-forwarded-proto') || 'http'
+  const host = headers.get('x-forwarded-host') || headers.get('host')
+  return (
+    process.env.PARE_URL?.trim().replace(/\/+$/, '') ||
+    (host ? `${proto}://${host}` : 'http://localhost:3000')
+  )
+}
+
+export const getPublicSiteStatusFn = createServerFn({ method: 'GET' }).handler(async () => {
+  const headers = getRequestHeaders()
+  return {
+    publicSite: isPublicSiteEnabled(),
+    appOrigin: resolveOriginFromHeaders(headers),
+    serverToday: todayIso(),
+  }
+})
+
 export const getAppBootstrapFn = createServerFn({ method: 'GET' })
   .validator(z.object({ workspaceId: z.string().optional() }).optional())
   .handler(async ({ data }) => {
     await ensureDatabase()
     const headers = getRequestHeaders()
     const localMode = isLocalMode()
+    const publicSite = isPublicSiteEnabled()
+    const appOrigin = resolveOriginFromHeaders(headers)
+    const serverToday = todayIso()
     const userCount = await getUserCount()
 
     if (!localMode && userCount === 0) {
       return {
         state: 'needs_setup' as const,
         localMode,
+        publicSite,
+        appOrigin,
+        serverToday,
       }
     }
 
@@ -97,6 +121,9 @@ export const getAppBootstrapFn = createServerFn({ method: 'GET' })
       return {
         state: 'unauthenticated' as const,
         localMode,
+        publicSite,
+        appOrigin,
+        serverToday,
       }
     }
 
@@ -143,17 +170,12 @@ export const getAppBootstrapFn = createServerFn({ method: 'GET' })
         .orderBy(desc(apiKeys.createdAt)),
     ])
 
-    const proto = headers.get('x-forwarded-proto') || 'http'
-    const host = headers.get('x-forwarded-host') || headers.get('host')
-    const appOrigin =
-      process.env.PARE_URL?.trim().replace(/\/+$/, '') ||
-      (host ? `${proto}://${host}` : 'http://localhost:3000')
-
     return {
       state: 'ready' as const,
       localMode: ctx.localMode,
+      publicSite,
       appOrigin,
-      serverToday: todayIso(),
+      serverToday,
       user: ctx.user,
       workspaces: ctx.workspaces,
       activeWorkspace: ctx.activeWorkspace,

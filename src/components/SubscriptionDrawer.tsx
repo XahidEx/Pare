@@ -245,7 +245,7 @@ export function SubscriptionDrawer({
                 href={subscription.cancelUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pare-btn-ghost text-xs text-[var(--rust)]"
+                className="pare-btn-danger-ghost pare-btn-sm no-underline"
                 title="Open direct cancellation page"
               >
                 Cancel page
@@ -255,7 +255,7 @@ export function SubscriptionDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="rounded p-1.5 text-[var(--ink-muted)] hover:bg-[var(--inset)] hover:text-[var(--ink)] cursor-pointer"
+              className="pare-btn-ghost pare-btn-icon"
               aria-label="Close drawer"
             >
               <X className="h-4 w-4" />
@@ -647,14 +647,14 @@ export function SubscriptionDrawer({
                     type="button"
                     onClick={() => void handleDelete()}
                     disabled={saving}
-                    className="rounded-md bg-[var(--rust)] px-3 py-1.5 text-xs font-medium text-white cursor-pointer"
+                    className="pare-btn-danger pare-btn-sm"
                   >
                     Confirm delete
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="pare-btn-ghost text-xs"
+                    className="pare-btn-ghost pare-btn-sm"
                   >
                     Cancel
                   </button>
@@ -663,7 +663,7 @@ export function SubscriptionDrawer({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="pare-btn-ghost text-xs text-[var(--rust)] hover:bg-[var(--rust-soft)]"
+                  className="pare-btn-danger-ghost pare-btn-sm"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete
