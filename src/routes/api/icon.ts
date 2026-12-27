@@ -1,15 +1,20 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { createFileRoute } from '@tanstack/react-router'
+import { SERVICE_CATALOG } from '@/lib/catalog'
+import { SAMPLE_HOUSEHOLD_SEED, SAMPLE_PERSONAL_SEED } from '@/lib/demo-data'
+import { resolveAuthFromHeaders } from '@/server/context'
+import { checkRateLimit, clientIpFromRequest } from '@/server/rate-limit'
 
 const ICON_CACHE_DIR = path.resolve(process.cwd(), 'data', 'icons')
 const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000 // 30 days
 const MAX_ICON_BYTES = 256 * 1024 // 256 KB safety cap
+const MAX_CACHED_DOMAINS = 500
 
 const VALID_DOMAIN_REGEX =
   /^(?=.{3,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
 
-function sanitizeDomain(raw: string | null): string | null {
+function sanitizeDomain(raw: string | null | undefined): string | null {
   if (!raw) return null
   let cleaned = raw.trim().toLowerCase()
   cleaned = cleaned.replace(/^https?:\/\//, '').split('/')[0]?.split('?')[0]?.split(':')[0] || ''
@@ -28,6 +33,24 @@ function sanitizeDomain(raw: string | null): string | null {
   }
   return cleaned
 }
+
+// Domains used by the built-in catalog, public homepage preview, and /demo sandbox
+const PUBLIC_ICON_DOMAINS: Set<string> = (() => {
+  const set = new Set<string>()
+  const addUrl = (u?: string | null) => {
+    const d = sanitizeDomain(u)
+    if (d) set.add(d)
+  }
+  for (const svc of SERVICE_CATALOG) {
+    addUrl(svc.websiteUrl)
+    addUrl(svc.cancelUrl)
+  }
+  for (const seed of [...SAMPLE_PERSONAL_SEED, ...SAMPLE_HOUSEHOLD_SEED]) {
+    addUrl(seed.websiteUrl)
+    addUrl(seed.cancelUrl)
+  }
+  return set
+})()
 
 function guessContentType(header: string | null, bytes: Uint8Array): string | null {
   const ct = (header || '').split(';')[0]?.trim().toLowerCase()
@@ -60,7 +83,7 @@ async function fetchIconBytes(domain: string): Promise<{ bytes: Uint8Array; cont
     try {
       const res = await fetch(url, {
         headers: {
-          'User-Agent': 'Pare/0.1 (+https://github.com/XahidEx/Pare)',
+          'User-Agent': 'Pare/0.2 (+https://github.com/XahidEx/Pare)',
           Accept: 'image/png,image/webp,image/svg+xml,image/x-icon,image/*;q=0.8',
         },
         redirect: 'follow',
@@ -93,6 +116,14 @@ export const Route = createFileRoute('/api/icon')({
           return new Response(null, { status: 400 })
         }
 
+        // Prevent anonymous arbitrary-domain favicon proxying on public instances
+        if (!PUBLIC_ICON_DOMAINS.has(domain)) {
+          const ctx = await resolveAuthFromHeaders(request.headers)
+          if (!ctx) {
+            return new Response(null, { status: 401 })
+          }
+        }
+
         const safeFile = domain.replace(/[^a-z0-9.-]/g, '_')
         const dataPath = path.join(ICON_CACHE_DIR, `${safeFile}.bin`)
         const metaPath = path.join(ICON_CACHE_DIR, `${safeFile}.json`)
@@ -116,7 +147,17 @@ export const Route = createFileRoute('/api/icon')({
           // Cache miss
         }
 
-        // 2. Fetch upstream once on the server, cache to disk
+        // Rate-limit upstream cache misses per client IP
+        const ip = clientIpFromRequest(request)
+        const limit = checkRateLimit(`icon:${ip}`, 45, 5 * 60_000)
+        if (!limit.allowed) {
+          return new Response(null, {
+            status: 429,
+            headers: { 'Retry-After': String(limit.retryAfterSeconds) },
+          })
+        }
+
+        // 2. Fetch upstream once on the server, cache to disk (bounded)
         const fetched = await fetchIconBytes(domain)
         if (!fetched) {
           return new Response(null, {
@@ -127,13 +168,17 @@ export const Route = createFileRoute('/api/icon')({
 
         try {
           await fs.mkdir(ICON_CACHE_DIR, { recursive: true })
-          await Promise.all([
-            fs.writeFile(dataPath, fetched.bytes),
-            fs.writeFile(
-              metaPath,
-              JSON.stringify({ contentType: fetched.contentType, cachedAt: Date.now() }),
-            ),
-          ])
+          const existing = await fs.readdir(ICON_CACHE_DIR)
+          const metaCount = existing.filter((f) => f.endsWith('.json')).length
+          if (metaCount < MAX_CACHED_DOMAINS) {
+            await Promise.all([
+              fs.writeFile(dataPath, fetched.bytes),
+              fs.writeFile(
+                metaPath,
+                JSON.stringify({ contentType: fetched.contentType, cachedAt: Date.now() }),
+              ),
+            ])
+          }
         } catch {
           // Non-fatal if read-only filesystem
         }

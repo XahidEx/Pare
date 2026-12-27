@@ -6,7 +6,7 @@
 
 A self-hosted subscription ledger. Keep track of recurring charges, spot price increases over time, and plan ahead for quarterly or annual renewals in a single Docker container backed by SQLite.
 
-Built with TanStack Start, Drizzle ORM, Better Auth, and Tailwind CSS v4.
+**[Live demo (no sign-up required)](https://pare.xahidex.com/demo)** · **[Homepage](https://pare.xahidex.com)** · Built with TanStack Start, Drizzle ORM, Better Auth, and Tailwind CSS v4.
 
 <p align="center">
   <img src="docs/screenshots/desktop-ledger.png" alt="Pare desktop ledger showing monthly commitment, 12-month cash outflow chart, trial and cancellation alerts, and subscriptions" width="100%" />
